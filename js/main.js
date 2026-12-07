@@ -62,6 +62,8 @@
   var heroCard = document.getElementById("portraitFrame");
   var lastMarkProgress = -1;
   var lastFlipProgress = -1;
+  var scrollBusy = false;
+  var scrollBusyTimer = null;
   var ticking = false;
   var measureTimer = null;
 
@@ -112,6 +114,11 @@
         navLinks[j].classList.toggle("is-active", navHrefs[j] === "#" + current);
       }
     }
+
+    // 滚动期间暂停画布绘制，让滚动手感优先
+    scrollBusy = true;
+    if (scrollBusyTimer) clearTimeout(scrollBusyTimer);
+    scrollBusyTimer = setTimeout(function () { scrollBusy = false; }, 180);
 
     ticking = false;
   }
@@ -526,9 +533,13 @@
   /* ── 12. 卡片追光 + 轻量 3D 倾斜 + 磁性按钮 ───────── */
   var interactiveCards = document.querySelectorAll(".paper-card, .project-card, .member-card");
   interactiveCards.forEach(function (card) {
+    var cardRect = null;
+    card.addEventListener("pointerenter", function () {
+      cardRect = card.getBoundingClientRect();
+    }, { passive: true });
     card.addEventListener("pointermove", function (e) {
       if (e.pointerType === "touch") return;
-      var rect = card.getBoundingClientRect();
+      var rect = cardRect || (cardRect = card.getBoundingClientRect());
       card.style.setProperty("--spot-x", (e.clientX - rect.left).toFixed(1) + "px");
       card.style.setProperty("--spot-y", (e.clientY - rect.top).toFixed(1) + "px");
     }, { passive: true });
@@ -542,6 +553,7 @@
       var rx = 0, ry = 0, lift = 0, targetRX = 0, targetRY = 0, targetLift = 0;
       var tiltRaf = null;
       var hovering = false;
+      var elRect = null;
 
       function renderTilt() {
         rx += (targetRX - rx) * .14;
@@ -564,6 +576,7 @@
 
       el.addEventListener("pointerenter", function (e) {
         if (e.pointerType === "touch") return;
+        elRect = el.getBoundingClientRect();
         hovering = true;
         targetLift = isPortrait ? -8 : -6;
         queueTilt();
@@ -571,7 +584,7 @@
 
       el.addEventListener("pointermove", function (e) {
         if (e.pointerType === "touch") return;
-        var rect = el.getBoundingClientRect();
+        var rect = elRect || (elRect = el.getBoundingClientRect());
         var nx = (e.clientX - rect.left) / rect.width - .5;
         var ny = (e.clientY - rect.top) / rect.height - .5;
         targetRX = -ny * maxTilt * 2;
@@ -593,9 +606,13 @@
     });
 
     document.querySelectorAll(".btn, .nav-cta").forEach(function (el) {
+      var bRect = null;
+      el.addEventListener("pointerenter", function () {
+        bRect = el.getBoundingClientRect();
+      }, { passive: true });
       el.addEventListener("pointermove", function (e) {
         if (e.pointerType === "touch") return;
-        var rect = el.getBoundingClientRect();
+        var rect = bRect || (bRect = el.getBoundingClientRect());
         var x = (e.clientX - rect.left - rect.width / 2) * .09;
         var y = (e.clientY - rect.top - rect.height / 2) * .12;
         el.style.translate = x.toFixed(1) + "px " + y.toFixed(1) + "px";
@@ -695,7 +712,8 @@
 
         function resizeFluid() {
           var rect = fluidCanvas.getBoundingClientRect();
-          var dpr = Math.min(window.devicePixelRatio || 1, finePointer ? 1.5 : 1.25);
+          // 低分辨率内部渲染 + CSS 放大：柔和光纹无损观感，填充率大幅下降
+          var dpr = finePointer ? .8 : .65;
           var w = Math.max(1, Math.round(rect.width * dpr));
           var h = Math.max(1, Math.round(rect.height * dpr));
           if (fluidCanvas.width !== w || fluidCanvas.height !== h) {
@@ -703,12 +721,17 @@
             fluidCanvas.height = h;
             gl.viewport(0, 0, w, h);
           }
-          if (prefersReduced) renderFluid(performance.now(), true);
+          if (prefersReduced || !finePointer) renderFluid(performance.now(), true);
         }
 
         function renderFluid(now, singleFrame) {
           fluidRaf = null;
           if (!singleFrame && (!fluidVisible || document.hidden)) return;
+          // 滚动时跳过绘制（保持循环，滚动结束自动恢复）
+          if (!singleFrame && scrollBusy) {
+            fluidRaf = requestAnimationFrame(renderFluid);
+            return;
+          }
           if (!singleFrame && now - fluidLast < 1000 / (finePointer ? 30 : 24)) {
             fluidRaf = requestAnimationFrame(renderFluid);
             return;
@@ -724,15 +747,24 @@
         }
 
         function startFluid() {
-          if (!fluidRaf && fluidVisible && !document.hidden && !prefersReduced) {
+          if (prefersReduced || !finePointer) return;
+          if (!fluidRaf && fluidVisible && !document.hidden) {
             fluidRaf = requestAnimationFrame(renderFluid);
           }
         }
 
+        // 指针位置用缓存的矩形，避免每次 pointermove 强制同步布局
+        var fluidRect = null;
+        function cacheFluidRect() {
+          fluidRect = heroSection.getBoundingClientRect();
+        }
+        heroSection.addEventListener("pointerenter", cacheFluidRect, { passive: true });
+        window.addEventListener("resize", cacheFluidRect, { passive: true });
+
         heroSection.addEventListener("pointermove", function (e) {
-          var rect = heroSection.getBoundingClientRect();
-          fluidTargetX = ((e.clientX - rect.left) / rect.width - .5) * (rect.width / rect.height);
-          fluidTargetY = .5 - (e.clientY - rect.top) / rect.height;
+          if (!fluidRect) return;
+          fluidTargetX = ((e.clientX - fluidRect.left) / fluidRect.width - .5) * (fluidRect.width / fluidRect.height);
+          fluidTargetY = .5 - (e.clientY - fluidRect.top) / fluidRect.height;
         }, { passive: true });
 
         window.addEventListener("resize", resizeFluid, { passive: true });
@@ -793,13 +825,13 @@
 
       function resizeOrbit() {
         var rect = orbitCanvas.getBoundingClientRect();
-        orbitDpr = Math.min(window.devicePixelRatio || 1, finePointer ? 1.5 : 1.25);
+        orbitDpr = Math.min(window.devicePixelRatio || 1, 1.25);
         orbitW = Math.max(1, rect.width);
         orbitH = Math.max(1, rect.height);
         orbitCanvas.width = Math.round(orbitW * orbitDpr);
         orbitCanvas.height = Math.round(orbitH * orbitDpr);
         orbitCtx.setTransform(orbitDpr, 0, 0, orbitDpr, 0, 0);
-        if (prefersReduced) drawOrbit(1600);
+        if (prefersReduced || !finePointer) drawOrbit(1600);
       }
 
       function drawOrbit(now) {
@@ -813,7 +845,7 @@
 
         for (var ring = 0; ring < 3; ring++) {
           var points = [];
-          var count = 96;
+          var count = 64;
           var phase = ring * .72;
           for (var i = 0; i <= count; i++) {
             var a = (i / count) * Math.PI * 2 + phase;
@@ -850,7 +882,11 @@
       function animateOrbit(now) {
         orbitRaf = null;
         if (!orbitVisible || document.hidden) return;
-        if (now - orbitLast < 1000 / (finePointer ? 30 : 24)) {
+        if (scrollBusy) {
+          orbitRaf = requestAnimationFrame(animateOrbit);
+          return;
+        }
+        if (now - orbitLast < 1000 / 25) {
           orbitRaf = requestAnimationFrame(animateOrbit);
           return;
         }
@@ -860,15 +896,23 @@
       }
 
       function startOrbit() {
-        if (!orbitRaf && orbitVisible && !document.hidden && !prefersReduced) {
+        if (prefersReduced || !finePointer) return;
+        if (!orbitRaf && orbitVisible && !document.hidden) {
           orbitRaf = requestAnimationFrame(animateOrbit);
         }
       }
 
+      var orbitRect = null;
+      function cacheOrbitRect() {
+        orbitRect = heroScene.getBoundingClientRect();
+      }
+      heroScene.addEventListener("pointerenter", cacheOrbitRect, { passive: true });
+      window.addEventListener("resize", cacheOrbitRect, { passive: true });
+
       heroScene.addEventListener("pointermove", function (e) {
-        var rect = heroScene.getBoundingClientRect();
-        orbitTargetX = (e.clientX - rect.left) / rect.width - .5;
-        orbitTargetY = (e.clientY - rect.top) / rect.height - .5;
+        if (!orbitRect) return;
+        orbitTargetX = (e.clientX - orbitRect.left) / orbitRect.width - .5;
+        orbitTargetY = (e.clientY - orbitRect.top) / orbitRect.height - .5;
       }, { passive: true });
       heroScene.addEventListener("pointerleave", function () {
         orbitTargetX = 0;

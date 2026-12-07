@@ -1672,30 +1672,11 @@ body.has-cursor .nav-link { cursor: none; }
 }
 
 .hero-aurora {
-  position: absolute;
-  width: 42vw;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  filter: blur(70px);
-  opacity: .13;
-  will-change: transform;
-}
-.hero-aurora-one {
-  top: -24%;
-  right: 2%;
-  background: rgba(212, 181, 120, .72);
-  animation: auroraDriftOne 16s ease-in-out infinite alternate;
-}
-.hero-aurora-two {
-  left: -18%;
-  bottom: -35%;
-  background: rgba(72, 108, 148, .46);
-  animation: auroraDriftTwo 19s ease-in-out infinite alternate;
+  display: none;
 }
 
 .hero-title .line-accent {
-  background-size: 220% 100%;
-  animation: titleGradient 10s ease-in-out infinite alternate;
+  background-size: 100% 100%;
 }
 
 .scroll-mark {
@@ -1714,9 +1695,6 @@ body.has-cursor .nav-link { cursor: none; }
     )
     scale(calc(.78 + var(--mark-progress, 0) * .22));
   transform-origin: center;
-  mix-blend-mode: multiply;
-  filter: saturate(.72) contrast(.92);
-  will-change: transform, opacity;
   transition: opacity .18s linear, transform .18s linear;
 }
 .scroll-mark img {
@@ -1854,7 +1832,6 @@ body.has-cursor .nav-link { cursor: none; }
   z-index: 2;
   width: 100%;
   transform-style: preserve-3d;
-  will-change: transform;
   /* 溶解阶段：卡框自身的底、描边、投影一起淡出 */
   background: rgba(255, 255, 255, calc(.62 * (1 - var(--hero-exit, 0))));
   border-color: rgba(185, 143, 62, calc(.35 * (1 - var(--hero-exit, 0))));
@@ -1879,11 +1856,10 @@ body.has-cursor .nav-link { cursor: none; }
   opacity: 0;
   background: radial-gradient(
     340px circle at var(--shine-x, 50%) var(--shine-y, 50%),
-    rgba(255, 255, 255, .48),
-    rgba(212, 181, 120, .1) 32%,
+    rgba(255, 255, 255, .3),
+    rgba(212, 181, 120, .08) 32%,
     transparent 68%
   );
-  mix-blend-mode: soft-light;
   transition: opacity .45s var(--ease);
 }
 .hero-scene .portrait-frame:hover .portrait-shine { opacity: 1; }
@@ -1898,17 +1874,14 @@ body.has-cursor .nav-link { cursor: none; }
   padding: 10px 15px;
   border: 1px solid rgba(185, 143, 62, .25);
   border-radius: 99px;
-  background: rgba(251, 248, 242, .74);
+  background: rgba(251, 248, 242, .9);
   box-shadow: 0 16px 38px -20px rgba(13, 34, 64, .42);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   color: var(--ink-soft);
   font-size: 10px;
   font-weight: 500;
   letter-spacing: .13em;
   text-transform: uppercase;
   pointer-events: none;
-  will-change: transform;
 }
 .scene-chip i {
   width: 5px;
@@ -1920,12 +1893,10 @@ body.has-cursor .nav-link { cursor: none; }
 .scene-chip-cv {
   top: 13%;
   left: -82px;
-  animation: chipFloat 6.5s ease-in-out infinite;
 }
 .scene-chip-ai {
   right: -76px;
   bottom: 20%;
-  animation: chipFloat 7.5s -2.4s ease-in-out infinite reverse;
 }
 .scene-index {
   position: absolute;
@@ -1940,10 +1911,7 @@ body.has-cursor .nav-link { cursor: none; }
 
 /* 卡片追光：只强化已有纸感，不改变阅读对比度 */
 .project-card, .member-card { position: relative; }
-.paper-card, .project-card, .member-card {
-  transform-style: preserve-3d;
-  will-change: transform;
-}
+.paper-card, .project-card, .member-card { position: relative; }
 .paper-card::after,
 .project-card::after,
 .member-card::after {
@@ -1968,7 +1936,6 @@ body.has-cursor .nav-link { cursor: none; }
 .project-card > *,
 .member-card > * { position: relative; z-index: 1; }
 .btn, .nav-cta {
-  will-change: transform, translate;
   transition-property: transform, translate, box-shadow, background, color, border-color;
 }
 
@@ -1984,7 +1951,6 @@ body.has-cursor .nav-link { cursor: none; }
   transform-style: preserve-3d;
   opacity: .52;
   pointer-events: none;
-  animation: contactSpin 20s linear infinite;
 }
 .contact-orbit i {
   position: absolute;
@@ -2007,27 +1973,6 @@ body.has-cursor .nav-link { cursor: none; }
   box-shadow: inset -16px -18px 30px rgba(8, 23, 41, .44), 0 0 50px rgba(212, 181, 120, .24);
 }
 .contact-panel > :not(.contact-orbit) { position: relative; z-index: 2; }
-
-@keyframes auroraDriftOne {
-  from { transform: translate3d(-4%, -3%, 0) scale(.94); }
-  to { transform: translate3d(8%, 9%, 0) scale(1.08); }
-}
-@keyframes auroraDriftTwo {
-  from { transform: translate3d(0, 4%, 0) scale(1); }
-  to { transform: translate3d(14%, -8%, 0) scale(1.12); }
-}
-@keyframes titleGradient {
-  from { background-position: 0% 50%; }
-  to { background-position: 100% 50%; }
-}
-@keyframes chipFloat {
-  0%, 100% { transform: translate3d(0, 0, 36px) rotate(-1deg); }
-  50% { transform: translate3d(0, -12px, 52px) rotate(1.5deg); }
-}
-@keyframes contactSpin {
-  from { transform: translateY(-50%) rotateZ(0deg) rotateY(-8deg); }
-  to { transform: translateY(-50%) rotateZ(360deg) rotateY(-8deg); }
-}
 
 @media (max-width: 1060px) {
   .hero-scene { margin-top: 24px; }
