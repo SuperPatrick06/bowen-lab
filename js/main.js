@@ -565,39 +565,11 @@
     }, { passive: true });
   }
 
-  /* ── 12. 卡片追光 + 轻量 3D 倾斜 + 磁性按钮 ───────── */
-  var interactiveCards = document.querySelectorAll(".paper-card, .project-card, .member-card");
-  interactiveCards.forEach(function (card) {
-    var cardRect = null;
-    var spotRaf = null;
-    var spotX = 0, spotY = 0;
-
-    function paintSpotlight() {
-      card.style.setProperty("--spot-x", spotX.toFixed(1) + "px");
-      card.style.setProperty("--spot-y", spotY.toFixed(1) + "px");
-      spotRaf = null;
-    }
-
-    card.addEventListener("pointerenter", function () {
-      cardRect = card.getBoundingClientRect();
-    }, { passive: true });
-    card.addEventListener("pointermove", function (e) {
-      if (e.pointerType === "touch") return;
-      var rect = cardRect || (cardRect = card.getBoundingClientRect());
-      spotX = e.clientX - rect.left;
-      spotY = e.clientY - rect.top;
-      // 高频 pointermove 只记录坐标，每个显示帧最多写一次样式
-      if (!spotRaf) spotRaf = requestAnimationFrame(paintSpotlight);
-    }, { passive: true });
-    card.addEventListener("pointerleave", function () {
-      cardRect = null;
-      if (spotRaf) cancelAnimationFrame(spotRaf);
-      spotRaf = null;
-    }, { passive: true });
-  });
+  /* ── 12. 首屏卡片轻量 3D 倾斜 + 磁性按钮 ──────────── */
+  /* 列表卡片的悬停效果全部交给 CSS 过渡，避免逐帧 JS 写样式导致卡顿 */
 
   if (finePointer && !prefersReduced) {
-    var tiltEls = document.querySelectorAll("#portraitFrame, .paper-card, .project-card, .member-card");
+    var tiltEls = document.querySelectorAll("#portraitFrame");
     tiltEls.forEach(function (el) {
       var maxTilt = parseFloat(el.getAttribute("data-tilt")) || 2.2;
       var isPortrait = el.id === "portraitFrame";

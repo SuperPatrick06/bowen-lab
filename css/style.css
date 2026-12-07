@@ -1892,37 +1892,12 @@ body.perf-low .card-back {
   color: var(--text-faint);
 }
 
-/* 卡片追光：只强化已有纸感，不改变阅读对比度 */
-.project-card, .member-card { position: relative; }
+/* 卡片悬停：全部走 CSS 过渡，由合成器处理，无逐帧 JS */
 .paper-card, .project-card, .member-card { position: relative; }
-.paper-card.is-tilting,
-.project-card.is-tilting,
-.member-card.is-tilting,
 .hero-scene .portrait-frame.is-tilting {
-  /* JS 逐帧插值期间关闭 transform 过渡，避免双动画互相追赶 */
+  /* 首屏卡片 JS 逐帧插值期间关闭 transform 过渡，避免双动画互相追赶 */
   transition-property: box-shadow, border-color, opacity;
-  will-change: transform;
 }
-.paper-card::after,
-.project-card::after,
-.member-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    440px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(212, 181, 120, .14),
-    transparent 58%
-  );
-  transition: opacity .45s var(--ease);
-}
-.paper-card:hover::after,
-.project-card:hover::after,
-.member-card:hover::after { opacity: 1; }
 .paper-card > *,
 .project-card > *,
 .member-card > * { position: relative; z-index: 1; }
