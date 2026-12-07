@@ -266,7 +266,7 @@
     });
   }
 
-  /* ── 11. 项目快速预览弹层 ─────────────────────────── */
+  /* ── 11. 项目快速预览弹层（多页画廊） ─────────────── */
   var modal = document.getElementById("projectModal");
 
   if (modal) {
@@ -276,11 +276,32 @@
         badge: "MIT",
         venue: "Attendance & Hours Tracking",
         sub: "通用考勤与出勤时长管理系统",
-        img: "assets/proj-rollcall-1.jpg",
-        points: [
-          "围绕「出勤时长」组织数据：逐人登记活动时长，自动累计与排行，结合月度计划计算出勤率。",
-          "考核成绩、违规扣时、CSV 报表与邮件月报一体贯通——一个系统管完所有考勤事务。",
-          "自托管部署、数据完全自持，内网环境也能跑；桌面 / 平板 / 手机全端自适应。"
+        pages: [
+          {
+            img: "assets/proj-rollcall-pg1.jpg",
+            title: "项目概览",
+            desc: "开源通用考勤与出勤时长管理系统——为社团、志愿队、运动队与兴趣小组打造，签到、排行、考核、月报一站管齐。"
+          },
+          {
+            img: "assets/proj-rollcall-pg2.jpg",
+            title: "功能一览",
+            desc: "出勤签到、时长排行、考核成绩、违规扣时、出勤分析、操作日志、成员管理、邮件月报——八大模块覆盖考勤管理全流程。"
+          },
+          {
+            img: "assets/proj-rollcall-pg3.jpg",
+            title: "出勤分析",
+            desc: "按月统计出勤率与平均考核分数，进度条可视化呈现，一键导出 CSV 报表；月度计划与实际出勤一目了然。"
+          },
+          {
+            img: "assets/proj-rollcall-pg4.jpg",
+            title: "排行榜单",
+            desc: "全员净出勤时长排行榜，支持全部时间与按月查看，前三名奖牌标识；月度计划面板辅助目标管理。"
+          },
+          {
+            img: "assets/proj-rollcall-pg5.jpg",
+            title: "多端适配",
+            desc: "桌面、平板、手机全端自适应；部署到服务器后浏览器即开即用，还可以「添加到主屏幕」当作 App 使用。"
+          }
         ],
         features: ["出勤签到", "时长排行", "考核成绩", "违规扣时", "出勤分析", "操作日志", "成员管理", "邮件月报"],
         tech: ["React + Vite", "FastAPI", "SQLite", "一键启动脚本", "MIT License"],
@@ -291,11 +312,32 @@
         badge: "MIT",
         venue: "Local Agent Proxy",
         sub: "把只有 chat 能力的 AI 网关，变成真正的 agent",
-        img: "assets/proj-bridge-1.jpg",
-        points: [
-          "跑在 Codex 与校园/企业 API 网关之间的本地代理：转发前清洗协议、返回时改写方言。",
-          "网关零改动 · 无云端中转 · 零 npm 依赖；key 只存在于本地 ./local/，代理不持有任何凭据。",
-          "内置假网关端到端测试（21 项），一键自诊断（gab doctor），Codex 会话完全隔离。"
+        pages: [
+          {
+            img: "assets/proj-bridge-pg1.jpg",
+            title: "项目概览",
+            desc: "把只有 chat 能力的 AI 网关变成真正的 agent——网关零改动、无云端中转、零 npm 依赖，一个 node 就是全部运行时。"
+          },
+          {
+            img: "assets/proj-bridge-pg2.jpg",
+            title: "工作原理",
+            desc: "Codex ↔ campus-agent-bridge（本地代理）↔ 网关：网关当大脑、工具在本地跑，中间的代理只负责翻译协议方言。"
+          },
+          {
+            img: "assets/proj-bridge-pg3.jpg",
+            title: "三个经典坑",
+            desc: "property include should not exist、sandbox 静默拒绝、工具输出含图片报错——玩 Codex × 严格网关必踩的三个坑全部自动处理。"
+          },
+          {
+            img: "assets/proj-bridge-pg4.jpg",
+            title: "特性一览",
+            desc: "协议清洗、看图不坏、工具双向翻译、沙箱解锁、会话隔离、自诊断——隐私优先，21 项测试覆盖单元与端到端场景。"
+          },
+          {
+            img: "assets/proj-bridge-pg5.jpg",
+            title: "快速开始",
+            desc: "前置只需 Node.js ≥ 18 与 Codex CLI：git clone 后运行 ./codex-campus，首次引导完成网关与 key 配置，之后每天一键直达。"
+          }
         ],
         features: ["协议清洗", "看图不坏", "工具双向翻译", "沙箱解锁", "会话隔离", "自诊断"],
         tech: ["Node.js ≥ 18", "OpenAI Codex", "零依赖", "21 项测试", "MIT License"],
@@ -308,11 +350,21 @@
     var modalVenue = document.getElementById("modalVenue");
     var modalTitle = document.getElementById("modalTitle");
     var modalSub = document.getElementById("modalSub");
-    var modalPoints = document.getElementById("modalPoints");
+    var modalPageTitle = document.getElementById("modalPageTitle");
+    var modalPageDesc = document.getElementById("modalPageDesc");
+    var modalDots = document.getElementById("modalDots");
+    var modalPageIndex = document.getElementById("modalPageIndex");
+    var modalPageTotal = document.getElementById("modalPageTotal");
     var modalFeatures = document.getElementById("modalFeatures");
     var modalTech = document.getElementById("modalTech");
     var modalLink = document.getElementById("modalLink");
     var lastFocused = null;
+
+    var pages = [];
+    var pageIndex = 0;
+    var switching = false;
+
+    function p2(n) { return (n < 10 ? "0" : "") + n; }
 
     function fillTags(container, list) {
       container.innerHTML = "";
@@ -323,27 +375,60 @@
       });
     }
 
+    function buildDots() {
+      modalDots.innerHTML = "";
+      pages.forEach(function (p, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-label", "第 " + (i + 1) + " 页 · " + p.title);
+        b.addEventListener("click", function () { setPage(i); });
+        modalDots.appendChild(b);
+      });
+    }
+
+    function setPage(i) {
+      if (!pages.length || switching) return;
+      var next = (i + pages.length) % pages.length;
+      if (next === pageIndex && modalImg.getAttribute("src")) return;
+      switching = true;
+      pageIndex = next;
+      var p = pages[pageIndex];
+
+      modalImg.classList.add("is-switching");
+      setTimeout(function () {
+        modalImg.src = p.img;
+        modalImg.alt = modalTitle.textContent + " · " + p.title;
+        modalPageTitle.textContent = p.title;
+        modalPageDesc.textContent = p.desc;
+        modalImg.classList.remove("is-switching");
+        switching = false;
+      }, prefersReduced ? 0 : 180);
+
+      modalPageIndex.textContent = p2(pageIndex + 1);
+      Array.prototype.forEach.call(modalDots.children, function (dot, j) {
+        dot.classList.toggle("is-active", j === pageIndex);
+      });
+    }
+
     function openModal(key) {
       var d = projectData[key];
       if (!d) return;
       lastFocused = document.activeElement;
 
-      modalImg.src = d.img;
-      modalImg.alt = d.title + " 项目预览";
       modalBadge.textContent = d.badge;
       modalVenue.textContent = d.venue;
       modalTitle.textContent = d.title;
       modalSub.textContent = d.sub;
       modalLink.href = d.link;
-
-      modalPoints.innerHTML = "";
-      d.points.forEach(function (p) {
-        var li = document.createElement("li");
-        li.textContent = p;
-        modalPoints.appendChild(li);
-      });
       fillTags(modalFeatures, d.features);
       fillTags(modalTech, d.tech);
+
+      pages = d.pages;
+      pageIndex = -1;
+      buildDots();
+      modalPageTotal.textContent = p2(pages.length);
+      modalImg.removeAttribute("src");
+      setPage(0);
 
       modal.classList.add("is-open");
       modal.setAttribute("aria-hidden", "false");
@@ -365,13 +450,36 @@
       });
     });
 
+    document.getElementById("modalPrev").addEventListener("click", function () {
+      setPage(pageIndex - 1);
+    });
+    document.getElementById("modalNext").addEventListener("click", function () {
+      setPage(pageIndex + 1);
+    });
+
     modal.querySelectorAll("[data-modal-close]").forEach(function (el) {
       el.addEventListener("click", closeModal);
     });
 
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal();
+      if (!modal.classList.contains("is-open")) return;
+      if (e.key === "Escape") { closeModal(); return; }
+      if (e.key === "ArrowLeft") setPage(pageIndex - 1);
+      if (e.key === "ArrowRight") setPage(pageIndex + 1);
     });
+
+    // 触屏左右滑动翻页
+    var touchX = null;
+    var stage = document.getElementById("modalViewer");
+    stage.addEventListener("touchstart", function (e) {
+      touchX = e.touches[0].clientX;
+    }, { passive: true });
+    stage.addEventListener("touchend", function (e) {
+      if (touchX === null) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) > 46) setPage(pageIndex + (dx < 0 ? 1 : -1));
+    }, { passive: true });
   }
 
   measure();
