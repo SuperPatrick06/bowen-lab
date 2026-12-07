@@ -724,51 +724,19 @@
           if (prefersReduced || !finePointer) renderFluid(performance.now(), true);
         }
 
-        function renderFluid(now, singleFrame) {
-          fluidRaf = null;
-          if (!singleFrame && (!fluidVisible || document.hidden)) return;
-          // 滚动时跳过绘制（保持循环，滚动结束自动恢复）
-          if (!singleFrame && scrollBusy) {
-            fluidRaf = requestAnimationFrame(renderFluid);
-            return;
-          }
-          if (!singleFrame && now - fluidLast < 1000 / (finePointer ? 30 : 24)) {
-            fluidRaf = requestAnimationFrame(renderFluid);
-            return;
-          }
-          fluidLast = now;
-          fluidPX += (fluidTargetX - fluidPX) * .045;
-          fluidPY += (fluidTargetY - fluidPY) * .045;
+        // 静态渲染一帧：光纹作为安静的氛围底纹，零持续开销
+        function renderFluid(now) {
           gl.uniform2f(resolutionLoc, fluidCanvas.width, fluidCanvas.height);
           gl.uniform2f(pointerLoc, fluidPX, fluidPY);
-          gl.uniform1f(timeLoc, prefersReduced ? 0 : (now - fluidStart) / 1000);
+          gl.uniform1f(timeLoc, prefersReduced ? 0 : 1.2);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
-          if (!prefersReduced && !singleFrame) fluidRaf = requestAnimationFrame(renderFluid);
         }
 
         function startFluid() {
-          if (prefersReduced || !finePointer) return;
-          if (!fluidRaf && fluidVisible && !document.hidden) {
-            fluidRaf = requestAnimationFrame(renderFluid);
-          }
+          renderFluid(performance.now());
         }
-
-        // 指针位置用缓存的矩形，避免每次 pointermove 强制同步布局
-        var fluidRect = null;
-        function cacheFluidRect() {
-          fluidRect = heroSection.getBoundingClientRect();
-        }
-        heroSection.addEventListener("pointerenter", cacheFluidRect, { passive: true });
-        window.addEventListener("resize", cacheFluidRect, { passive: true });
-
-        heroSection.addEventListener("pointermove", function (e) {
-          if (!fluidRect) return;
-          fluidTargetX = ((e.clientX - fluidRect.left) / fluidRect.width - .5) * (fluidRect.width / fluidRect.height);
-          fluidTargetY = .5 - (e.clientY - fluidRect.top) / fluidRect.height;
-        }, { passive: true });
 
         window.addEventListener("resize", resizeFluid, { passive: true });
-        document.addEventListener("visibilitychange", startFluid);
         if ("IntersectionObserver" in window) {
           new IntersectionObserver(function (entries) {
             fluidVisible = entries[0].isIntersecting;
@@ -879,47 +847,12 @@
         }
       }
 
-      function animateOrbit(now) {
-        orbitRaf = null;
-        if (!orbitVisible || document.hidden) return;
-        if (scrollBusy) {
-          orbitRaf = requestAnimationFrame(animateOrbit);
-          return;
-        }
-        if (now - orbitLast < 1000 / 25) {
-          orbitRaf = requestAnimationFrame(animateOrbit);
-          return;
-        }
-        orbitLast = now;
-        drawOrbit(now);
-        orbitRaf = requestAnimationFrame(animateOrbit);
-      }
-
+      // 静态绘制一帧：轨道线作为安静的装饰，零持续开销
       function startOrbit() {
-        if (prefersReduced || !finePointer) return;
-        if (!orbitRaf && orbitVisible && !document.hidden) {
-          orbitRaf = requestAnimationFrame(animateOrbit);
-        }
+        drawOrbit(1600);
       }
 
-      var orbitRect = null;
-      function cacheOrbitRect() {
-        orbitRect = heroScene.getBoundingClientRect();
-      }
-      heroScene.addEventListener("pointerenter", cacheOrbitRect, { passive: true });
-      window.addEventListener("resize", cacheOrbitRect, { passive: true });
-
-      heroScene.addEventListener("pointermove", function (e) {
-        if (!orbitRect) return;
-        orbitTargetX = (e.clientX - orbitRect.left) / orbitRect.width - .5;
-        orbitTargetY = (e.clientY - orbitRect.top) / orbitRect.height - .5;
-      }, { passive: true });
-      heroScene.addEventListener("pointerleave", function () {
-        orbitTargetX = 0;
-        orbitTargetY = 0;
-      }, { passive: true });
       window.addEventListener("resize", resizeOrbit, { passive: true });
-      document.addEventListener("visibilitychange", startOrbit);
       if ("IntersectionObserver" in window) {
         new IntersectionObserver(function (entries) {
           orbitVisible = entries[0].isIntersecting;
@@ -927,10 +860,29 @@
         }, { threshold: 0 }).observe(heroScene);
       }
       resizeOrbit();
-      if (prefersReduced) drawOrbit(1600);
-      else startOrbit();
+      startOrbit();
     }
   }
+
+  /* ── 15. 自适应降级：帧率过低时进入轻量模式 ───────── */
+  (function () {
+    if (prefersReduced) return;
+    var samples = [];
+    var last = 0;
+    function probe(now) {
+      if (last) samples.push(now - last);
+      last = now;
+      if (samples.length < 90) {
+        requestAnimationFrame(probe);
+        return;
+      }
+      samples.sort(function (a, b) { return a - b; });
+      var med = samples[Math.floor(samples.length / 2)] || 0;
+      // 中位帧间隔 > 22ms（低于约 45fps）时，自动切到轻量模式
+      if (med > 22) document.body.classList.add("perf-low");
+    }
+    requestAnimationFrame(probe);
+  })();
 
   measure();
 })();
