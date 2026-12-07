@@ -1219,21 +1219,21 @@ body.has-cursor .nav-link { cursor: none; }
   will-change: transform;
 }
 .cursor-glow {
-  width: 380px;
-  height: 380px;
-  margin: -190px 0 0 -190px;
+  width: 320px;
+  height: 320px;
+  margin: -160px 0 0 -160px;
   background: radial-gradient(
     circle,
-    rgba(212, 181, 120, .28) 0%,
-    rgba(212, 181, 120, .12) 36%,
+    rgba(212, 181, 120, .26) 0%,
+    rgba(212, 181, 120, .11) 38%,
     rgba(212, 181, 120, 0) 68%
   );
 }
 .cursor-ring {
-  width: 24px;
-  height: 24px;
-  margin: -12px 0 0 -12px;
-  border: 1px solid rgba(185, 143, 62, .7);
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 1px solid rgba(185, 143, 62, .78);
   transition:
     width .28s var(--ease),
     height .28s var(--ease),
@@ -1242,9 +1242,9 @@ body.has-cursor .nav-link { cursor: none; }
     border-color .28s var(--ease);
 }
 .cursor-ring.is-hover {
-  width: 46px;
-  height: 46px;
-  margin: -23px 0 0 -23px;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
   background: rgba(185, 143, 62, .16);
   border-color: rgba(185, 143, 62, .95);
 }
