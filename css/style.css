@@ -1193,6 +1193,69 @@ sup { font-size: .62em; }
 .back-top:hover { color: var(--gold-soft); }
 .back-top:hover svg { transform: translateY(-3px); }
 
+/* ── 鼠标光效 ──────────────────────────────────────── */
+.cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .45s var(--ease);
+}
+body.has-cursor .cursor-layer { opacity: 1; }
+
+body.has-cursor,
+body.has-cursor a,
+body.has-cursor button,
+body.has-cursor .nav-link { cursor: none; }
+
+.cursor-glow,
+.cursor-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+.cursor-glow {
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+  background: radial-gradient(
+    circle,
+    rgba(212, 181, 120, .20) 0%,
+    rgba(212, 181, 120, .09) 36%,
+    rgba(212, 181, 120, 0) 68%
+  );
+}
+.cursor-ring {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 1px solid rgba(185, 143, 62, .5);
+  transition:
+    width .28s var(--ease),
+    height .28s var(--ease),
+    margin .28s var(--ease),
+    background .28s var(--ease),
+    border-color .28s var(--ease);
+}
+.cursor-ring.is-hover {
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  background: rgba(185, 143, 62, .1);
+  border-color: rgba(185, 143, 62, .85);
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-layer { display: none; }
+  body.has-cursor,
+  body.has-cursor a,
+  body.has-cursor button { cursor: auto; }
+}
+
 /* ── 滚动渐显 Reveal ─────────────────────────────────── */
 [data-reveal] {
   opacity: 0;

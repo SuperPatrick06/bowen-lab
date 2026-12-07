@@ -206,5 +206,58 @@
     });
   });
 
+  /* ── 10. 鼠标光效（仅桌面精细指针，rAF 合成层移动） ── */
+  var glowEl = document.getElementById("cursorGlow");
+  var ringEl = document.getElementById("cursorRing");
+  var finePointer = window.matchMedia("(pointer: fine)").matches;
+
+  if (glowEl && ringEl && finePointer && !prefersReduced) {
+    var gx = 0, gy = 0, tx = 0, ty = 0, glowRaf = null, started = false;
+
+    function follow() {
+      gx += (tx - gx) * 0.16;
+      gy += (ty - gy) * 0.16;
+      glowEl.style.transform = "translate3d(" + gx.toFixed(1) + "px," + gy.toFixed(1) + "px,0)";
+      ringEl.style.transform = "translate3d(" + tx + "px," + ty + "px,0)";
+      if (Math.abs(tx - gx) > 0.6 || Math.abs(ty - gy) > 0.6) {
+        glowRaf = window.requestAnimationFrame(follow);
+      } else {
+        glowRaf = null;
+      }
+    }
+
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") return;
+      tx = e.clientX;
+      ty = e.clientY;
+      if (!started) {
+        started = true;
+        gx = tx;
+        gy = ty;
+        document.body.classList.add("has-cursor");
+        follow();
+        return;
+      }
+      if (!glowRaf) glowRaf = window.requestAnimationFrame(follow);
+    }, { passive: true });
+
+    document.addEventListener("pointerover", function (e) {
+      var hit = e.target && e.target.closest && e.target.closest("a, button, .nav-link");
+      if (hit) ringEl.classList.add("is-hover");
+    }, { passive: true });
+
+    document.addEventListener("pointerout", function (e) {
+      var hit = e.target && e.target.closest && e.target.closest("a, button, .nav-link");
+      if (hit) ringEl.classList.remove("is-hover");
+    }, { passive: true });
+
+    document.addEventListener("mouseleave", function () {
+      document.body.classList.remove("has-cursor");
+    });
+    document.addEventListener("mouseenter", function () {
+      if (started) document.body.classList.add("has-cursor");
+    });
+  }
+
   measure();
 })();
