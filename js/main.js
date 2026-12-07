@@ -1,0 +1,210 @@
+/* ═══════════════════════════════════════════════════════
+   BOWEN LAB · Interactions
+   开场动画 · 滚动渐显 · 滚动叙事 · 吸顶导航 · 跑马灯辅助
+   ═══════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+
+  var prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ── 1. 开场动画 Loader ───────────────────────────── */
+  var loader = document.getElementById("loader");
+  var MIN_LOADER = 1700; // 最短展示时长，保证动画完整
+  var startTime = Date.now();
+
+  function hideLoader() {
+    var elapsed = Date.now() - startTime;
+    var wait = Math.max(0, MIN_LOADER - elapsed);
+    setTimeout(function () {
+      if (loader) loader.classList.add("is-done");
+      document.body.classList.add("is-loaded");
+    }, prefersReduced ? 0 : wait);
+  }
+  if (document.readyState === "complete") hideLoader();
+  else window.addEventListener("load", hideLoader);
+  // 兜底：极端情况下 4s 后强制关闭
+  setTimeout(hideLoader, 4000);
+
+  /* ── 2. 滚动渐显 Reveal ───────────────────────────── */
+  var revealEls = document.querySelectorAll("[data-reveal]");
+  if ("IntersectionObserver" in window && !prefersReduced) {
+    var revealObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14, rootMargin: "0px 0px -8% 0px" }
+    );
+    revealEls.forEach(function (el) { revealObserver.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add("is-visible"); });
+  }
+
+  /* ── 3. 吸顶导航 + 滚动进度（缓存布局，滚动时零重排） ── */
+  var header = document.getElementById("siteHeader");
+  var progressBar = document.getElementById("scrollProgress");
+  var sections = Array.prototype.slice.call(document.querySelectorAll("main section[id]"));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".nav-list .nav-link"));
+  var navHrefs = navLinks.map(function (l) { return l.getAttribute("href") || ""; });
+
+  var sectionTops = [];
+  var maxScroll = 1;
+  var lastActive = null;
+  var lastScrolled = null;
+  var lastProgress = -1;
+  var ticking = false;
+  var measureTimer = null;
+
+  function onScroll() {
+    var y = window.scrollY || window.pageYOffset;
+
+    var scrolled = y > 24;
+    if (header && scrolled !== lastScrolled) {
+      lastScrolled = scrolled;
+      header.classList.toggle("scrolled", scrolled);
+    }
+
+    if (progressBar) {
+      var p = Math.min(1, y / maxScroll);
+      if (Math.abs(p - lastProgress) > 0.001) {
+        lastProgress = p;
+        progressBar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+      }
+    }
+
+    var current = "";
+    for (var i = 0; i < sectionTops.length; i++) {
+      if (sectionTops[i] - 160 <= y) current = sections[i].id;
+    }
+    if (current !== lastActive) {
+      lastActive = current;
+      for (var j = 0; j < navLinks.length; j++) {
+        navLinks[j].classList.toggle("is-active", navHrefs[j] === "#" + current);
+      }
+    }
+
+    ticking = false;
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(onScroll);
+    }
+  }
+
+  // 仅在布局变化（加载/改尺寸/字体就绪）时测量一次，滚动过程中只写不读
+  function measure() {
+    var y = window.scrollY || window.pageYOffset;
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    sectionTops = sections.map(function (sec) {
+      return sec.getBoundingClientRect().top + y;
+    });
+    lastProgress = -1;
+    requestScrollUpdate();
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", function () {
+    if (measureTimer) clearTimeout(measureTimer);
+    measureTimer = setTimeout(measure, 150);
+  });
+  window.addEventListener("load", measure);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(measure);
+  }
+
+  /* ── 4. 数字滚动 Counters ────────────────────────── */
+  var counters = document.querySelectorAll("[data-count]");
+  function animateCounter(el) {
+    var target = parseInt(el.getAttribute("data-count"), 10) || 0;
+    if (prefersReduced) { el.textContent = target; return; }
+    var dur = 1300;
+    var t0 = null;
+    function tick(t) {
+      if (!t0) t0 = t;
+      var p = Math.min(1, (t - t0) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased);
+      if (p < 1) window.requestAnimationFrame(tick);
+    }
+    window.requestAnimationFrame(tick);
+  }
+
+  if ("IntersectionObserver" in window) {
+    var counterObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            animateCounter(entry.target);
+            counterObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.5 }
+    );
+    counters.forEach(function (el) { counterObserver.observe(el); });
+  } else {
+    counters.forEach(function (el) {
+      el.textContent = el.getAttribute("data-count");
+    });
+  }
+
+  /* ── 8. 移动端菜单 + 移动端下拉 ──────────────────── */
+  var navToggle = document.getElementById("navToggle");
+  var mainNav = document.getElementById("mainNav");
+
+  if (navToggle && mainNav) {
+    navToggle.addEventListener("click", function () {
+      var open = mainNav.classList.toggle("is-open");
+      navToggle.classList.toggle("is-open", open);
+      navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      navToggle.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
+    });
+
+    // 移动端：点击父级菜单展开子菜单，而不是跳转
+    document.querySelectorAll(".has-dropdown > .nav-link").forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        if (window.innerWidth <= 860) {
+          e.preventDefault();
+          link.parentElement.classList.toggle("is-open");
+        }
+      });
+    });
+
+    // 点击菜单项后收起
+    mainNav.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", function () {
+        if (window.innerWidth <= 860 && !a.parentElement.classList.contains("has-dropdown")) {
+          mainNav.classList.remove("is-open");
+          navToggle.classList.remove("is-open");
+          navToggle.setAttribute("aria-expanded", "false");
+        }
+      });
+    });
+  }
+
+  /* ── 9. 页脚年份 ─────────────────────────────────── */
+  var yearEl = document.getElementById("year");
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  /* ── 10. 锚点平滑滚动（带吸顶偏移） ───────────────── */
+  document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+    anchor.addEventListener("click", function (e) {
+      var id = anchor.getAttribute("href");
+      if (!id || id === "#" || id.length < 2) return;
+      var target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      var offset = (header ? header.offsetHeight : 76) + 12;
+      var top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+      window.scrollTo({ top: Math.max(0, top), behavior: prefersReduced ? "auto" : "smooth" });
+    });
+  });
+
+  measure();
+})();
