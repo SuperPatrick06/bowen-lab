@@ -1554,6 +1554,7 @@ body.has-cursor .nav-link { cursor: none; }
   .hero-visual { margin-top: 12px; }
   .hero-desc { max-width: 640px; }
 
+  .about-grid { grid-template-columns: 1fr; gap: 28px; }
   .paper-list, .project-grid { grid-template-columns: 1fr; }
   .team-grid { grid-template-columns: 1fr; }
   .stats { grid-template-columns: 1fr 1fr; }
@@ -1619,17 +1620,44 @@ body.has-cursor .nav-link { cursor: none; }
   .nav-cta { justify-content: center; margin-top: 12px; }
 }
 
+/* 手机端专项适配 */
 @media (max-width: 620px) {
   body { font-size: 15px; }
-  .hero { padding-top: calc(var(--header-h) + 34px); }
+  .section { padding: 64px 0; }
+
+  .hero { padding-top: calc(var(--header-h) + 26px); padding-bottom: 56px; }
+  .eyebrow { letter-spacing: .16em; font-size: 11px; }
   .hero-title { font-size: clamp(52px, 16vw, 80px); }
-  .stats { grid-template-columns: 1fr; }
-  .stat { border-right: 0; border-bottom: 1px solid rgba(13, 34, 64, .1); padding: 24px 12px; }
-  .stat:last-child { border-bottom: 0; }
-  .member-card { flex-direction: column; }
-  .member-photo { width: 140px; }
-  .footer-grid { grid-template-columns: 1fr; gap: 30px; }
-  .footer-bottom { flex-direction: column; align-items: flex-start; }
+  .hero-tagline { font-size: 16px; letter-spacing: .08em; }
+  .hero-desc { font-size: 14.5px; }
+  .hero-actions { margin-top: 30px; gap: 12px; }
+  .hero-actions .btn { padding: 13px 24px; font-size: 13.5px; }
+  .portrait-frame { width: min(340px, 84vw); padding: 14px; border-radius: 20px; }
+
+  .section-head { margin-bottom: 34px; }
+  .section-kicker { margin-bottom: 16px; letter-spacing: .26em; }
+  .section-title { font-size: clamp(26px, 7vw, 34px); }
+  .section-desc { font-size: 14.5px; }
+
+  .about-lead { font-size: 19px; line-height: 1.85; }
+  .about-side { font-size: 14.5px; }
+  .stats { margin-top: 36px; }
+  .stat { padding: 22px 12px; }
+
+  .paper-card { padding: 24px; }
+  .project-body { padding: 22px; }
+
+  .member-card { flex-direction: column; padding: 22px; }
+  .member-photo { width: 128px; }
+  .member-initial { width: 84px; height: 84px; font-size: 26px; }
+
+  .contact-panel { padding: 44px 22px; border-radius: 22px; }
+  .contact-title { font-size: 27px; }
+  .contact-actions { flex-direction: column; align-items: stretch; margin-top: 28px; }
+  .contact-actions .btn { justify-content: center; }
+
+  .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 10px; }
   .paper-foot { flex-direction: column; align-items: flex-start; }
   .scroll-cue { display: none; }
 }
