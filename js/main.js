@@ -1,4 +1,4 @@
-/* ═══════════════════════════════════════════════════════
+﻿/* ═══════════════════════════════════════════════════════
    BOWEN LAB · Interactions
    开场动画 · 滚动渐显 · 滚动叙事 · 吸顶导航 · 跑马灯辅助
    ═══════════════════════════════════════════════════════ */
@@ -548,7 +548,7 @@
       var lastTiltTime = 0;
       var hovering = false;
       var elRect = null;
-      var shineX = 50, shineY = 50;
+      var shineX = 0, shineY = 0;
 
       function renderTilt(now) {
         var dt = lastTiltTime ? Math.min(40, now - lastTiltTime) : 16.67;
@@ -560,8 +560,8 @@
         lift += (targetLift - lift) * liftBlend;
         el.style.transform = "perspective(1100px) translate3d(0," + lift.toFixed(2) + "px,0) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
         if (isPortrait) {
-          el.style.setProperty("--shine-x", shineX.toFixed(1) + "%");
-          el.style.setProperty("--shine-y", shineY.toFixed(1) + "%");
+          el.style.setProperty("--shine-x", shineX.toFixed(1) + "px");
+          el.style.setProperty("--shine-y", shineY.toFixed(1) + "px");
         }
 
         var settled = Math.abs(targetRX - rx) + Math.abs(targetRY - ry) + Math.abs(targetLift - lift) < .025;
@@ -598,8 +598,8 @@
         targetRX = -ny * maxTilt * 2;
         targetRY = nx * maxTilt * 2;
         if (isPortrait) {
-          shineX = (nx + .5) * 100;
-          shineY = (ny + .5) * 100;
+          shineX = (nx + .5) * rect.width;
+          shineY = (ny + .5) * rect.height;
         }
         queueTilt();
       }, { passive: true });
@@ -721,10 +721,11 @@
 
         function resizeFluid() {
           var rect = fluidCanvas.getBoundingClientRect();
-          // 低分辨率内部渲染 + CSS 放大：柔和光纹无损观感，填充率大幅下降
-          var dpr = finePointer ? .6 : .55;
-          var w = Math.max(1, Math.round(rect.width * dpr));
-          var h = Math.max(1, Math.round(rect.height * dpr));
+          // 固定像素预算：光纹是柔和渐变，内部小尺寸 + CSS 放大，观感一致但填充率极低
+          var maxW = 420;
+          var scale = Math.min(1, maxW / Math.max(1, rect.width));
+          var w = Math.max(1, Math.round(rect.width * scale));
+          var h = Math.max(1, Math.round(rect.height * scale));
           if (fluidCanvas.width !== w || fluidCanvas.height !== h) {
             fluidCanvas.width = w;
             fluidCanvas.height = h;
@@ -856,37 +857,49 @@
         var cy = orbitH / 2;
 
         for (var ring = 0; ring < 3; ring++) {
-          var points = [];
           var count = 64;
           var phase = ring * .72;
+          var pts = [];
           for (var i = 0; i <= count; i++) {
             var a = (i / count) * Math.PI * 2 + phase;
             var radius = 1 + ring * .12;
             var p = rotatePoint([Math.cos(a) * radius, Math.sin(a) * radius, 0], ring, time + ring * 2.4);
             var perspective = 3.7 / (4.4 - p[2]);
-            points.push({
+            pts.push({
               x: cx + p[0] * baseScale * perspective,
               y: cy + p[1] * baseScale * perspective,
               z: p[2]
             });
           }
 
-          for (var j = 0; j < count; j++) {
-            var p1 = points[j], p2 = points[j + 1];
-            var depth = (p1.z + 1.35) / 2.7;
-            orbitCtx.beginPath();
-            orbitCtx.moveTo(p1.x, p1.y);
-            orbitCtx.lineTo(p2.x, p2.y);
-            orbitCtx.strokeStyle = "rgba(" + ringColors[ring] + "," + (.055 + depth * .19).toFixed(3) + ")";
-            orbitCtx.lineWidth = .55 + depth * .75;
-            orbitCtx.stroke();
-
-            if (j % 12 === 0) {
-              orbitCtx.beginPath();
-              orbitCtx.arc(p1.x, p1.y, 1.2 + depth * 1.7, 0, Math.PI * 2);
-              orbitCtx.fillStyle = "rgba(" + ringColors[ring] + "," + (.22 + depth * .48).toFixed(3) + ")";
-              orbitCtx.fill();
+          // 前后两段连续弧线各描一笔：近处亮、远处淡，保留纵深层次
+          var frontPath = new Path2D();
+          var backPath = new Path2D();
+          var cur = pts[0].z >= 0 ? frontPath : backPath;
+          cur.moveTo(pts[0].x, pts[0].y);
+          for (var j = 1; j <= count; j++) {
+            var seg = pts[j].z >= 0 ? frontPath : backPath;
+            if (seg !== cur) {
+              seg.moveTo(pts[j - 1].x, pts[j - 1].y);
+              cur = seg;
             }
+            cur.lineTo(pts[j].x, pts[j].y);
+          }
+          orbitCtx.strokeStyle = "rgba(" + ringColors[ring] + ",.085)";
+          orbitCtx.lineWidth = .7;
+          orbitCtx.stroke(backPath);
+          orbitCtx.strokeStyle = "rgba(" + ringColors[ring] + ",.22)";
+          orbitCtx.lineWidth = 1;
+          orbitCtx.stroke(frontPath);
+
+          // 深度光点：数量少，保留空间纵深提示
+          for (var k = 0; k < count; k += 12) {
+            var d = pts[k];
+            var depth = (d.z + 1.35) / 2.7;
+            orbitCtx.beginPath();
+            orbitCtx.arc(d.x, d.y, 1.2 + depth * 1.7, 0, Math.PI * 2);
+            orbitCtx.fillStyle = "rgba(" + ringColors[ring] + "," + (.22 + depth * .48).toFixed(3) + ")";
+            orbitCtx.fill();
           }
         }
       }

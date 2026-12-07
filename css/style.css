@@ -1769,15 +1769,28 @@ body.perf-low .hero-scene .portrait-frame {
   z-index: 3;
   inset: 18px;
   border-radius: 16px;
+  overflow: hidden;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(
-    340px circle at var(--shine-x, 50%) var(--shine-y, 50%),
-    rgba(255, 255, 255, .3),
-    rgba(212, 181, 120, .08) 32%,
-    transparent 68%
-  );
   transition: opacity .45s var(--ease);
+}
+/* 内层固定渐变随指针平移：只走合成层，不逐帧重绘卡片 */
+.portrait-shine::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 340px;
+  height: 340px;
+  margin: -170px 0 0 -170px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, .34),
+    rgba(212, 181, 120, .1) 45%,
+    transparent 72%
+  );
+  transform: translate3d(var(--shine-x, 0px), var(--shine-y, 0px), 0);
 }
 .hero-scene .portrait-frame:hover .portrait-shine { opacity: 1; }
 
@@ -1792,32 +1805,39 @@ body.perf-low .hero-scene .portrait-frame {
   color: var(--text-faint);
 }
 
-/* 卡片追光：只强化已有纸感，不改变阅读对比度 */
-.project-card, .member-card { position: relative; }
-.paper-card, .project-card, .member-card { position: relative; }
+/* 卡片追光：固定渐变 + transform 移动，只走合成层不重绘 */
+.paper-card, .project-card, .member-card {
+  position: relative;
+  overflow: hidden;
+  will-change: transform;
+}
 .paper-card.is-tilting,
 .project-card.is-tilting,
 .member-card.is-tilting,
 .hero-scene .portrait-frame.is-tilting {
   /* JS 逐帧插值期间关闭 transform 过渡，避免双动画互相追赶 */
   transition-property: box-shadow, border-color, opacity;
-  will-change: transform;
 }
 .paper-card::after,
 .project-card::after,
 .member-card::after {
   content: "";
   position: absolute;
-  inset: 0;
   z-index: 0;
-  border-radius: inherit;
+  left: 0;
+  top: 0;
+  width: 380px;
+  height: 380px;
+  margin: -190px 0 0 -190px;
+  border-radius: 50%;
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
-    440px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(212, 181, 120, .14),
-    transparent 58%
+    closest-side,
+    rgba(212, 181, 120, .16),
+    transparent 68%
   );
+  transform: translate3d(var(--spot-x, 0px), var(--spot-y, 0px), 0);
   transition: opacity .45s var(--ease);
 }
 .paper-card:hover::after,
@@ -1838,7 +1858,6 @@ body.perf-low .hero-scene .portrait-frame {
   right: 4%;
   width: clamp(230px, 28vw, 380px);
   aspect-ratio: 1;
-  transform-style: preserve-3d;
   opacity: .52;
   pointer-events: none;
   animation: contactSpin 36s linear infinite;
