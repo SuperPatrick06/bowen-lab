@@ -62,10 +62,62 @@
   var heroCard = document.getElementById("portraitFrame");
   var lastMarkProgress = -1;
   var lastFlipProgress = -1;
-  var scrollBusy = false;
-  var scrollBusyTimer = null;
+  var flipTarget = 0, markTarget = 0;
+  var flipCurrent = 0, markCurrent = 0;
+  var heroMotionRaf = null;
+  var lastHeroMotionTime = 0;
+  var lastFlipState = false;
   var ticking = false;
   var measureTimer = null;
+
+  function writeHeroMotion(forceWrite) {
+    var easedFlip = flipCurrent * flipCurrent * (3 - 2 * flipCurrent);
+    var easedMark = markCurrent * markCurrent * (3 - 2 * markCurrent);
+
+    if (forceWrite || Math.abs(easedFlip - lastFlipProgress) > 0.0005) {
+      lastFlipProgress = easedFlip;
+      if (heroScene) heroScene.style.setProperty("--flip-progress", easedFlip.toFixed(4));
+      // 保留原来的 90° 换面阈值，仅在状态真正改变时写类名
+      var flipped = easedFlip > 0.5;
+      if (heroCard && flipped !== lastFlipState) {
+        lastFlipState = flipped;
+        heroCard.classList.toggle("is-flipped", flipped);
+      }
+    }
+    if (forceWrite || Math.abs(easedMark - lastMarkProgress) > 0.0005) {
+      lastMarkProgress = easedMark;
+      if (scrollMark) scrollMark.style.setProperty("--mark-progress", easedMark.toFixed(4));
+      if (heroVisual) heroVisual.style.setProperty("--hero-exit", easedMark.toFixed(4));
+    }
+  }
+
+  function animateHeroMotion(now) {
+    var dt = lastHeroMotionTime ? Math.min(40, now - lastHeroMotionTime) : 16.67;
+    lastHeroMotionTime = now;
+    // 按真实帧间隔插值：60Hz / 120Hz 下都有一致的跟随速度
+    var blend = 1 - Math.exp(-dt * 0.018);
+    flipCurrent += (flipTarget - flipCurrent) * blend;
+    markCurrent += (markTarget - markCurrent) * blend;
+
+    if (Math.abs(flipTarget - flipCurrent) < 0.0006) flipCurrent = flipTarget;
+    if (Math.abs(markTarget - markCurrent) < 0.0006) markCurrent = markTarget;
+    var motionSettled = flipCurrent === flipTarget && markCurrent === markTarget;
+    writeHeroMotion(motionSettled);
+
+    if (!motionSettled) {
+      heroMotionRaf = window.requestAnimationFrame(animateHeroMotion);
+    } else {
+      heroMotionRaf = null;
+      lastHeroMotionTime = 0;
+    }
+  }
+
+  function requestHeroMotion() {
+    if (prefersReduced || heroMotionRaf) return;
+    if (flipCurrent === flipTarget && markCurrent === markTarget) return;
+    lastHeroMotionTime = 0;
+    heroMotionRaf = window.requestAnimationFrame(animateHeroMotion);
+  }
 
   function onScroll() {
     var y = window.scrollY || window.pageYOffset;
@@ -84,24 +136,12 @@
       }
     }
 
-    // 首屏编排：第一幕卡片大幅翻转（0→52%），第二幕 Logo 溶入背景水印（42%→100%）
+    // 首屏编排：滚动事件只更新目标值，实际翻转由统一 rAF 时间插值驱动
     if (!prefersReduced && (scrollMark || heroScene || heroVisual)) {
       var travel = window.innerHeight * 1.25;
-      var flipRaw = Math.min(1, Math.max(0, y / (travel * 0.52)));
-      var markRaw = Math.min(1, Math.max(0, (y - travel * 0.42) / (travel * 0.58)));
-      if (Math.abs(flipRaw - lastFlipProgress) > 0.002) {
-        lastFlipProgress = flipRaw;
-        var easedFlip = flipRaw * flipRaw * (3 - 2 * flipRaw);
-        if (heroScene) heroScene.style.setProperty("--flip-progress", easedFlip.toFixed(4));
-        // 过 90°（easedFlip > .5）瞬间换面：正面退场、卡背登场
-        if (heroCard) heroCard.classList.toggle("is-flipped", easedFlip > 0.5);
-      }
-      if (Math.abs(markRaw - lastMarkProgress) > 0.002) {
-        lastMarkProgress = markRaw;
-        var easedMark = markRaw * markRaw * (3 - 2 * markRaw);
-        if (scrollMark) scrollMark.style.setProperty("--mark-progress", easedMark.toFixed(4));
-        if (heroVisual) heroVisual.style.setProperty("--hero-exit", easedMark.toFixed(4));
-      }
+      flipTarget = Math.min(1, Math.max(0, y / (travel * 0.52)));
+      markTarget = Math.min(1, Math.max(0, (y - travel * 0.42) / (travel * 0.58)));
+      requestHeroMotion();
     }
 
     var current = "";
@@ -114,11 +154,6 @@
         navLinks[j].classList.toggle("is-active", navHrefs[j] === "#" + current);
       }
     }
-
-    // 滚动期间暂停画布绘制，让滚动手感优先
-    scrollBusy = true;
-    if (scrollBusyTimer) clearTimeout(scrollBusyTimer);
-    scrollBusyTimer = setTimeout(function () { scrollBusy = false; }, 180);
 
     ticking = false;
   }
@@ -534,14 +569,30 @@
   var interactiveCards = document.querySelectorAll(".paper-card, .project-card, .member-card");
   interactiveCards.forEach(function (card) {
     var cardRect = null;
+    var spotRaf = null;
+    var spotX = 0, spotY = 0;
+
+    function paintSpotlight() {
+      card.style.setProperty("--spot-x", spotX.toFixed(1) + "px");
+      card.style.setProperty("--spot-y", spotY.toFixed(1) + "px");
+      spotRaf = null;
+    }
+
     card.addEventListener("pointerenter", function () {
       cardRect = card.getBoundingClientRect();
     }, { passive: true });
     card.addEventListener("pointermove", function (e) {
       if (e.pointerType === "touch") return;
       var rect = cardRect || (cardRect = card.getBoundingClientRect());
-      card.style.setProperty("--spot-x", (e.clientX - rect.left).toFixed(1) + "px");
-      card.style.setProperty("--spot-y", (e.clientY - rect.top).toFixed(1) + "px");
+      spotX = e.clientX - rect.left;
+      spotY = e.clientY - rect.top;
+      // 高频 pointermove 只记录坐标，每个显示帧最多写一次样式
+      if (!spotRaf) spotRaf = requestAnimationFrame(paintSpotlight);
+    }, { passive: true });
+    card.addEventListener("pointerleave", function () {
+      cardRect = null;
+      if (spotRaf) cancelAnimationFrame(spotRaf);
+      spotRaf = null;
     }, { passive: true });
   });
 
@@ -552,21 +603,35 @@
       var isPortrait = el.id === "portraitFrame";
       var rx = 0, ry = 0, lift = 0, targetRX = 0, targetRY = 0, targetLift = 0;
       var tiltRaf = null;
+      var lastTiltTime = 0;
       var hovering = false;
       var elRect = null;
+      var shineX = 50, shineY = 50;
 
-      function renderTilt() {
-        rx += (targetRX - rx) * .14;
-        ry += (targetRY - ry) * .14;
-        lift += (targetLift - lift) * .16;
+      function renderTilt(now) {
+        var dt = lastTiltTime ? Math.min(40, now - lastTiltTime) : 16.67;
+        lastTiltTime = now;
+        var tiltBlend = 1 - Math.exp(-dt * 0.0095);
+        var liftBlend = 1 - Math.exp(-dt * 0.011);
+        rx += (targetRX - rx) * tiltBlend;
+        ry += (targetRY - ry) * tiltBlend;
+        lift += (targetLift - lift) * liftBlend;
         el.style.transform = "perspective(1100px) translate3d(0," + lift.toFixed(2) + "px,0) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
+        if (isPortrait) {
+          el.style.setProperty("--shine-x", shineX.toFixed(1) + "%");
+          el.style.setProperty("--shine-y", shineY.toFixed(1) + "%");
+        }
 
         var settled = Math.abs(targetRX - rx) + Math.abs(targetRY - ry) + Math.abs(targetLift - lift) < .025;
         if (!settled) {
           tiltRaf = requestAnimationFrame(renderTilt);
         } else {
           tiltRaf = null;
-          if (!hovering) el.style.transform = "";
+          lastTiltTime = 0;
+          if (!hovering) {
+            el.style.transform = "";
+            el.classList.remove("is-tilting");
+          }
         }
       }
 
@@ -579,6 +644,7 @@
         elRect = el.getBoundingClientRect();
         hovering = true;
         targetLift = isPortrait ? -8 : -6;
+        el.classList.add("is-tilting");
         queueTilt();
       }, { passive: true });
 
@@ -590,14 +656,15 @@
         targetRX = -ny * maxTilt * 2;
         targetRY = nx * maxTilt * 2;
         if (isPortrait) {
-          el.style.setProperty("--shine-x", ((nx + .5) * 100).toFixed(1) + "%");
-          el.style.setProperty("--shine-y", ((ny + .5) * 100).toFixed(1) + "%");
+          shineX = (nx + .5) * 100;
+          shineY = (ny + .5) * 100;
         }
         queueTilt();
       }, { passive: true });
 
       el.addEventListener("pointerleave", function () {
         hovering = false;
+        elRect = null;
         targetRX = 0;
         targetRY = 0;
         targetLift = 0;
