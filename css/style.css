@@ -1392,8 +1392,7 @@ sup { font-size: .62em; }
 .viewer-dots {
   display: flex;
   gap: 8px;
-  margin-top: auto;
-  padding-top: 30px;
+  margin-top: 26px;
 }
 .viewer-dots button {
   width: 8px;
@@ -1407,21 +1406,14 @@ sup { font-size: .62em; }
   background: var(--gold);
 }
 
-/* 弹层底部：标签 + GitHub */
-.modal-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 18px 28px;
-  padding: clamp(18px, 2.6vw, 26px) clamp(24px, 3.6vw, 40px);
+/* 右下角：标签 + GitHub */
+.info-foot {
+  margin-top: auto;
+  padding-top: 24px;
   border-top: 1px solid rgba(13, 34, 64, .1);
-  background: rgba(239, 231, 215, .38);
-}
-.foot-groups {
   display: flex;
-  flex-wrap: wrap;
-  gap: 18px 34px;
+  flex-direction: column;
+  gap: 18px;
 }
 .foot-group h5 {
   font-size: 10px;
@@ -1449,6 +1441,9 @@ sup { font-size: .62em; }
   border: 1px solid rgba(13, 34, 64, .1);
   border-radius: 99px;
 }
+.info-foot .btn {
+  align-self: flex-start;
+}
 
 @media (max-width: 720px) {
   .modal { padding: 12px; }
@@ -1462,9 +1457,8 @@ sup { font-size: .62em; }
     width: 100%;
     margin-inline: auto;
   }
-  .viewer-dots { padding-top: 20px; }
-  .modal-foot { flex-direction: column; align-items: stretch; }
-  .modal-foot .btn { justify-content: center; }
+  .viewer-dots { margin-top: 20px; }
+  .info-foot { margin-top: 26px; }
 }
 
 /* ── 鼠标光效 ──────────────────────────────────────── */
