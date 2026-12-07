@@ -209,17 +209,24 @@
   /* ── 10. 鼠标光效（仅桌面精细指针，rAF 合成层移动） ── */
   var glowEl = document.getElementById("cursorGlow");
   var ringEl = document.getElementById("cursorRing");
+  var dotEl = document.getElementById("cursorDot");
   var finePointer = window.matchMedia("(pointer: fine)").matches;
 
   if (glowEl && ringEl && finePointer && !prefersReduced) {
-    var gx = 0, gy = 0, tx = 0, ty = 0, glowRaf = null, started = false;
+    var gx = 0, gy = 0, rx = 0, ry = 0, tx = 0, ty = 0, glowRaf = null, started = false;
 
     function follow() {
-      gx += (tx - gx) * 0.16;
-      gy += (ty - gy) * 0.16;
+      gx += (tx - gx) * 0.14;
+      gy += (ty - gy) * 0.14;
+      rx += (tx - rx) * 0.34;
+      ry += (ty - ry) * 0.34;
       glowEl.style.transform = "translate3d(" + gx.toFixed(1) + "px," + gy.toFixed(1) + "px,0)";
-      ringEl.style.transform = "translate3d(" + tx + "px," + ty + "px,0)";
-      if (Math.abs(tx - gx) > 0.6 || Math.abs(ty - gy) > 0.6) {
+      ringEl.style.transform = "translate3d(" + rx.toFixed(1) + "px," + ry.toFixed(1) + "px,0)";
+      if (dotEl) dotEl.style.transform = "translate3d(" + tx + "px," + ty + "px,0)";
+      if (
+        Math.abs(tx - gx) > 0.6 || Math.abs(ty - gy) > 0.6 ||
+        Math.abs(tx - rx) > 0.4 || Math.abs(ty - ry) > 0.4
+      ) {
         glowRaf = window.requestAnimationFrame(follow);
       } else {
         glowRaf = null;
@@ -232,8 +239,8 @@
       ty = e.clientY;
       if (!started) {
         started = true;
-        gx = tx;
-        gy = ty;
+        gx = rx = tx;
+        gy = ry = ty;
         document.body.classList.add("has-cursor");
         follow();
         return;
