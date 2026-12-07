@@ -362,7 +362,6 @@
 
     var pages = [];
     var pageIndex = 0;
-    var switching = false;
 
     function p2(n) { return (n < 10 ? "0" : "") + n; }
 
@@ -372,6 +371,15 @@
         var span = document.createElement("span");
         span.textContent = t;
         container.appendChild(span);
+      });
+    }
+
+    // 打开弹层时预加载该项目全部页面图片，翻页零等待
+    function preloadPages(list) {
+      list.forEach(function (p) {
+        var pre = new Image();
+        pre.src = p.img;
+        if (pre.decode) pre.decode().catch(function () {});
       });
     }
 
@@ -387,22 +395,28 @@
     }
 
     function setPage(i) {
-      if (!pages.length || switching) return;
+      if (!pages.length) return;
       var next = (i + pages.length) % pages.length;
       if (next === pageIndex && modalImg.getAttribute("src")) return;
-      switching = true;
       pageIndex = next;
       var p = pages[pageIndex];
 
       modalImg.classList.add("is-switching");
-      setTimeout(function () {
-        modalImg.src = p.img;
-        modalImg.alt = modalTitle.textContent + " · " + p.title;
-        modalPageTitle.textContent = p.title;
-        modalPageDesc.textContent = p.desc;
-        modalImg.classList.remove("is-switching");
-        switching = false;
-      }, prefersReduced ? 0 : 180);
+      modalImg.src = p.img;
+      modalImg.alt = modalTitle.textContent + " · " + p.title;
+      modalPageTitle.textContent = p.title;
+      modalPageDesc.textContent = p.desc;
+
+      var reveal = function () {
+        requestAnimationFrame(function () {
+          modalImg.classList.remove("is-switching");
+        });
+      };
+      if (modalImg.decode) {
+        modalImg.decode().then(reveal).catch(reveal);
+      } else {
+        reveal();
+      }
 
       modalPageIndex.textContent = p2(pageIndex + 1);
       Array.prototype.forEach.call(modalDots.children, function (dot, j) {
@@ -427,6 +441,7 @@
       pageIndex = -1;
       buildDots();
       modalPageTotal.textContent = p2(pages.length);
+      preloadPages(pages);
       modalImg.removeAttribute("src");
       setPage(0);
 

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=10" />
+  <link rel="stylesheet" href="css/style.css?v=11" />
 </head>
 <body>
 
@@ -407,52 +407,51 @@
       <button class="modal-close" data-modal-close aria-label="关闭">
         <svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       </button>
-      <div class="modal-body">
-        <div class="modal-meta">
-          <span class="modal-badge" id="modalBadge"></span>
-          <span class="modal-venue" id="modalVenue"></span>
-        </div>
-        <h3 class="modal-title" id="modalTitle"></h3>
-        <p class="modal-sub" id="modalSub"></p>
-
-        <div class="viewer" id="modalViewer">
-          <div class="viewer-img">
-            <img id="modalImg" src="" alt="" />
-            <button class="viewer-arrow viewer-prev" id="modalPrev" aria-label="上一页">
-              <svg viewBox="0 0 12 12"><path d="M7.5 2L3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <button class="viewer-arrow viewer-next" id="modalNext" aria-label="下一页">
-              <svg viewBox="0 0 12 12"><path d="M4.5 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
+      <header class="modal-head">
+        <div class="modal-head-text">
+          <div class="modal-meta">
+            <span class="modal-badge" id="modalBadge"></span>
+            <span class="modal-venue" id="modalVenue"></span>
           </div>
-          <div class="viewer-caption">
-            <div class="viewer-text">
-              <h4 id="modalPageTitle"></h4>
-              <p id="modalPageDesc"></p>
-            </div>
-            <div class="viewer-pager">
-              <div class="viewer-dots" id="modalDots"></div>
-              <span class="viewer-count"><b id="modalPageIndex">01</b> / <span id="modalPageTotal">05</span></span>
-            </div>
-          </div>
+          <h3 class="modal-title" id="modalTitle"></h3>
+          <p class="modal-sub" id="modalSub"></p>
         </div>
+      </header>
 
-        <div class="modal-block">
-          <h4>核心功能</h4>
-          <div class="modal-tags" id="modalFeatures"></div>
+      <div class="modal-layout" id="modalViewer">
+        <div class="viewer-img">
+          <img id="modalImg" src="" alt="" />
+          <button class="viewer-arrow viewer-prev" id="modalPrev" aria-label="上一页">
+            <svg viewBox="0 0 12 12"><path d="M7.5 2L3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="viewer-arrow viewer-next" id="modalNext" aria-label="下一页">
+            <svg viewBox="0 0 12 12"><path d="M4.5 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
         </div>
-        <div class="modal-block">
-          <h4>技术栈</h4>
-          <div class="modal-tags" id="modalTech"></div>
-        </div>
-        <div class="modal-foot">
-          <a class="btn btn-solid" id="modalLink" href="#" target="_blank" rel="noopener">
-            前往 GitHub
-            <svg viewBox="0 0 12 12"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
-          <button class="btn btn-ghost" data-modal-close>关闭</button>
+        <div class="modal-info">
+          <div class="viewer-count"><b id="modalPageIndex">01</b> / <span id="modalPageTotal">05</span></div>
+          <h4 class="viewer-page-title" id="modalPageTitle"></h4>
+          <p class="viewer-page-desc" id="modalPageDesc"></p>
+          <div class="viewer-dots" id="modalDots"></div>
         </div>
       </div>
+
+      <footer class="modal-foot">
+        <div class="foot-groups">
+          <div class="foot-group">
+            <h5>核心功能</h5>
+            <div class="modal-tags" id="modalFeatures"></div>
+          </div>
+          <div class="foot-group">
+            <h5>技术栈</h5>
+            <div class="modal-tags" id="modalTech"></div>
+          </div>
+        </div>
+        <a class="btn btn-solid" id="modalLink" href="#" target="_blank" rel="noopener">
+          前往 GitHub
+          <svg viewBox="0 0 12 12"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </footer>
     </div>
   </div>
 
@@ -463,6 +462,6 @@
     <span class="cursor-dot" id="cursorDot"></span>
   </div>
 
-  <script src="js/main.js?v=10"></script>
+  <script src="js/main.js?v=11"></script>
 </body>
 </html>
