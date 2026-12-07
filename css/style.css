@@ -1193,6 +1193,179 @@ sup { font-size: .62em; }
 .back-top:hover { color: var(--gold-soft); }
 .back-top:hover svg { transform: translateY(-3px); }
 
+/* ── 项目快速预览弹层 ──────────────────────────────── */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .38s var(--ease), visibility .38s;
+}
+.modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 23, 41, .58);
+}
+
+.modal-panel {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: min(86vh, 940px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  border-radius: 22px;
+  box-shadow: var(--shadow-l);
+  transform: translateY(26px) scale(.97);
+  opacity: 0;
+  transition: transform .42s var(--ease), opacity .42s var(--ease);
+}
+.modal.is-open .modal-panel {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(251, 248, 242, .92);
+  border: 1px solid rgba(13, 34, 64, .12);
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  color: var(--ink);
+  transition: transform .32s var(--ease), background .3s;
+}
+.modal-close svg { width: 13px; height: 13px; }
+.modal-close:hover {
+  transform: rotate(90deg);
+  background: var(--white);
+}
+
+.modal-hero {
+  aspect-ratio: 16 / 7.2;
+  overflow: hidden;
+  background: var(--cream-2);
+}
+.modal-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 24%;
+}
+
+.modal-body { padding: clamp(24px, 4vw, 40px); }
+
+.modal-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.modal-badge {
+  padding: 5px 12px;
+  font-size: 10.5px;
+  letter-spacing: .18em;
+  color: var(--gold);
+  border: 1px solid var(--gold-line);
+  border-radius: 99px;
+}
+.modal-venue {
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.modal-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.3;
+  color: var(--ink);
+}
+.modal-sub {
+  margin-top: 8px;
+  color: var(--gold);
+  font-size: 13.5px;
+  letter-spacing: .06em;
+}
+
+.modal-points {
+  margin: 22px 0 2px;
+  display: grid;
+  gap: 11px;
+}
+.modal-points li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 14.2px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--text-soft);
+}
+.modal-points li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: .72em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold-soft);
+}
+
+.modal-block { margin-top: 24px; }
+.modal-block h4 {
+  font-size: 11px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.modal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.modal-tags span {
+  padding: 6px 13px;
+  font-size: 11.5px;
+  letter-spacing: .06em;
+  color: var(--text-soft);
+  background: var(--cream-2);
+  border-radius: 99px;
+}
+
+.modal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(13, 34, 64, .1);
+}
+
+@media (max-width: 620px) {
+  .modal { padding: 12px; }
+  .modal-panel { max-height: 92vh; border-radius: 18px; }
+  .modal-hero { aspect-ratio: 16 / 9; }
+}
+
 /* ── 鼠标光效 ──────────────────────────────────────── */
 .cursor-layer {
   position: fixed;

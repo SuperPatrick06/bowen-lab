@@ -266,5 +266,113 @@
     });
   }
 
+  /* ── 11. 项目快速预览弹层 ─────────────────────────── */
+  var modal = document.getElementById("projectModal");
+
+  if (modal) {
+    var projectData = {
+      rollcall: {
+        title: "RollCall",
+        badge: "MIT",
+        venue: "Attendance & Hours Tracking",
+        sub: "通用考勤与出勤时长管理系统",
+        img: "assets/proj-rollcall-1.jpg",
+        points: [
+          "围绕「出勤时长」组织数据：逐人登记活动时长，自动累计与排行，结合月度计划计算出勤率。",
+          "考核成绩、违规扣时、CSV 报表与邮件月报一体贯通——一个系统管完所有考勤事务。",
+          "自托管部署、数据完全自持，内网环境也能跑；桌面 / 平板 / 手机全端自适应。"
+        ],
+        features: ["出勤签到", "时长排行", "考核成绩", "违规扣时", "出勤分析", "操作日志", "成员管理", "邮件月报"],
+        tech: ["React + Vite", "FastAPI", "SQLite", "一键启动脚本", "MIT License"],
+        link: "https://github.com/SuperPatrick06/RollCall"
+      },
+      bridge: {
+        title: "Campus-agent-bridge",
+        badge: "MIT",
+        venue: "Local Agent Proxy",
+        sub: "把只有 chat 能力的 AI 网关，变成真正的 agent",
+        img: "assets/proj-bridge-1.jpg",
+        points: [
+          "跑在 Codex 与校园/企业 API 网关之间的本地代理：转发前清洗协议、返回时改写方言。",
+          "网关零改动 · 无云端中转 · 零 npm 依赖；key 只存在于本地 ./local/，代理不持有任何凭据。",
+          "内置假网关端到端测试（21 项），一键自诊断（gab doctor），Codex 会话完全隔离。"
+        ],
+        features: ["协议清洗", "看图不坏", "工具双向翻译", "沙箱解锁", "会话隔离", "自诊断"],
+        tech: ["Node.js ≥ 18", "OpenAI Codex", "零依赖", "21 项测试", "MIT License"],
+        link: "https://github.com/SuperPatrick06/Campus-agent-bridge"
+      }
+    };
+
+    var modalImg = document.getElementById("modalImg");
+    var modalBadge = document.getElementById("modalBadge");
+    var modalVenue = document.getElementById("modalVenue");
+    var modalTitle = document.getElementById("modalTitle");
+    var modalSub = document.getElementById("modalSub");
+    var modalPoints = document.getElementById("modalPoints");
+    var modalFeatures = document.getElementById("modalFeatures");
+    var modalTech = document.getElementById("modalTech");
+    var modalLink = document.getElementById("modalLink");
+    var lastFocused = null;
+
+    function fillTags(container, list) {
+      container.innerHTML = "";
+      list.forEach(function (t) {
+        var span = document.createElement("span");
+        span.textContent = t;
+        container.appendChild(span);
+      });
+    }
+
+    function openModal(key) {
+      var d = projectData[key];
+      if (!d) return;
+      lastFocused = document.activeElement;
+
+      modalImg.src = d.img;
+      modalImg.alt = d.title + " 项目预览";
+      modalBadge.textContent = d.badge;
+      modalVenue.textContent = d.venue;
+      modalTitle.textContent = d.title;
+      modalSub.textContent = d.sub;
+      modalLink.href = d.link;
+
+      modalPoints.innerHTML = "";
+      d.points.forEach(function (p) {
+        var li = document.createElement("li");
+        li.textContent = p;
+        modalPoints.appendChild(li);
+      });
+      fillTags(modalFeatures, d.features);
+      fillTags(modalTech, d.tech);
+
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      modal.querySelector(".modal-close").focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      if (lastFocused && lastFocused.focus) lastFocused.focus();
+    }
+
+    document.querySelectorAll("[data-project]").forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        e.preventDefault();
+        openModal(el.getAttribute("data-project"));
+      });
+    });
+
+    modal.querySelectorAll("[data-modal-close]").forEach(function (el) {
+      el.addEventListener("click", closeModal);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal();
+    });
+  }
+
   measure();
 })();
