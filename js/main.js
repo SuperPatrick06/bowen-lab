@@ -56,6 +56,12 @@
   var lastActive = null;
   var lastScrolled = null;
   var lastProgress = -1;
+  var scrollMark = document.getElementById("scrollMark");
+  var heroVisual = document.querySelector(".hero-visual");
+  var heroScene = document.querySelector(".hero-scene");
+  var heroCard = document.getElementById("portraitFrame");
+  var lastMarkProgress = -1;
+  var lastFlipProgress = -1;
   var ticking = false;
   var measureTimer = null;
 
@@ -73,6 +79,26 @@
       if (Math.abs(p - lastProgress) > 0.001) {
         lastProgress = p;
         progressBar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+      }
+    }
+
+    // 首屏编排：第一幕卡片大幅翻转（0→52%），第二幕 Logo 溶入背景水印（42%→100%）
+    if (!prefersReduced && (scrollMark || heroScene || heroVisual)) {
+      var travel = window.innerHeight * 1.25;
+      var flipRaw = Math.min(1, Math.max(0, y / (travel * 0.52)));
+      var markRaw = Math.min(1, Math.max(0, (y - travel * 0.42) / (travel * 0.58)));
+      if (Math.abs(flipRaw - lastFlipProgress) > 0.002) {
+        lastFlipProgress = flipRaw;
+        var easedFlip = flipRaw * flipRaw * (3 - 2 * flipRaw);
+        if (heroScene) heroScene.style.setProperty("--flip-progress", easedFlip.toFixed(4));
+        // 过 90°（easedFlip > .5）瞬间换面：正面退场、卡背登场
+        if (heroCard) heroCard.classList.toggle("is-flipped", easedFlip > 0.5);
+      }
+      if (Math.abs(markRaw - lastMarkProgress) > 0.002) {
+        lastMarkProgress = markRaw;
+        var easedMark = markRaw * markRaw * (3 - 2 * markRaw);
+        if (scrollMark) scrollMark.style.setProperty("--mark-progress", easedMark.toFixed(4));
+        if (heroVisual) heroVisual.style.setProperty("--hero-exit", easedMark.toFixed(4));
       }
     }
 
@@ -495,6 +521,371 @@
       touchX = null;
       if (Math.abs(dx) > 46) setPage(pageIndex + (dx < 0 ? 1 : -1));
     }, { passive: true });
+  }
+
+  /* ── 12. 卡片追光 + 轻量 3D 倾斜 + 磁性按钮 ───────── */
+  var interactiveCards = document.querySelectorAll(".paper-card, .project-card, .member-card");
+  interactiveCards.forEach(function (card) {
+    card.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") return;
+      var rect = card.getBoundingClientRect();
+      card.style.setProperty("--spot-x", (e.clientX - rect.left).toFixed(1) + "px");
+      card.style.setProperty("--spot-y", (e.clientY - rect.top).toFixed(1) + "px");
+    }, { passive: true });
+  });
+
+  if (finePointer && !prefersReduced) {
+    var tiltEls = document.querySelectorAll("#portraitFrame, .paper-card, .project-card, .member-card");
+    tiltEls.forEach(function (el) {
+      var maxTilt = parseFloat(el.getAttribute("data-tilt")) || 2.2;
+      var isPortrait = el.id === "portraitFrame";
+      var rx = 0, ry = 0, lift = 0, targetRX = 0, targetRY = 0, targetLift = 0;
+      var tiltRaf = null;
+      var hovering = false;
+
+      function renderTilt() {
+        rx += (targetRX - rx) * .14;
+        ry += (targetRY - ry) * .14;
+        lift += (targetLift - lift) * .16;
+        el.style.transform = "perspective(1100px) translate3d(0," + lift.toFixed(2) + "px,0) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
+
+        var settled = Math.abs(targetRX - rx) + Math.abs(targetRY - ry) + Math.abs(targetLift - lift) < .025;
+        if (!settled) {
+          tiltRaf = requestAnimationFrame(renderTilt);
+        } else {
+          tiltRaf = null;
+          if (!hovering) el.style.transform = "";
+        }
+      }
+
+      function queueTilt() {
+        if (!tiltRaf) tiltRaf = requestAnimationFrame(renderTilt);
+      }
+
+      el.addEventListener("pointerenter", function (e) {
+        if (e.pointerType === "touch") return;
+        hovering = true;
+        targetLift = isPortrait ? -8 : -6;
+        queueTilt();
+      }, { passive: true });
+
+      el.addEventListener("pointermove", function (e) {
+        if (e.pointerType === "touch") return;
+        var rect = el.getBoundingClientRect();
+        var nx = (e.clientX - rect.left) / rect.width - .5;
+        var ny = (e.clientY - rect.top) / rect.height - .5;
+        targetRX = -ny * maxTilt * 2;
+        targetRY = nx * maxTilt * 2;
+        if (isPortrait) {
+          el.style.setProperty("--shine-x", ((nx + .5) * 100).toFixed(1) + "%");
+          el.style.setProperty("--shine-y", ((ny + .5) * 100).toFixed(1) + "%");
+        }
+        queueTilt();
+      }, { passive: true });
+
+      el.addEventListener("pointerleave", function () {
+        hovering = false;
+        targetRX = 0;
+        targetRY = 0;
+        targetLift = 0;
+        queueTilt();
+      }, { passive: true });
+    });
+
+    document.querySelectorAll(".btn, .nav-cta").forEach(function (el) {
+      el.addEventListener("pointermove", function (e) {
+        if (e.pointerType === "touch") return;
+        var rect = el.getBoundingClientRect();
+        var x = (e.clientX - rect.left - rect.width / 2) * .09;
+        var y = (e.clientY - rect.top - rect.height / 2) * .12;
+        el.style.translate = x.toFixed(1) + "px " + y.toFixed(1) + "px";
+      }, { passive: true });
+      el.addEventListener("pointerleave", function () {
+        el.style.translate = "0 0";
+      }, { passive: true });
+    });
+  }
+
+  /* ── 13. 首屏流体光纹（原生 WebGL，无外部依赖） ────── */
+  var fluidCanvas = document.getElementById("fluidCanvas");
+  var heroSection = document.getElementById("hero");
+
+  if (fluidCanvas && heroSection) {
+    var gl = fluidCanvas.getContext("webgl", {
+      alpha: true,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      powerPreference: "low-power"
+    });
+
+    if (gl) {
+      var vertexSource = [
+        "attribute vec2 a_position;",
+        "void main(){ gl_Position = vec4(a_position, 0.0, 1.0); }"
+      ].join("\n");
+      var fragmentSource = [
+        "precision mediump float;",
+        "uniform vec2 u_resolution;",
+        "uniform vec2 u_pointer;",
+        "uniform float u_time;",
+        "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }",
+        "float noise(vec2 p){",
+        "  vec2 i=floor(p), f=fract(p);",
+        "  f=f*f*(3.0-2.0*f);",
+        "  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);",
+        "}",
+        "float fbm(vec2 p){",
+        "  float v=0.0, a=0.5;",
+        "  for(int i=0;i<4;i++){ v+=a*noise(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=0.5; }",
+        "  return v;",
+        "}",
+        "void main(){",
+        "  vec2 uv=(gl_FragCoord.xy-0.5*u_resolution.xy)/u_resolution.y;",
+        "  float t=u_time*0.12;",
+        "  float n=fbm(uv*1.55+vec2(t*0.22,-t*0.14));",
+        "  float n2=fbm(uv*2.0+vec2(-t*0.15,t*0.18)+n);",
+        "  float flow=uv.y+0.16*sin(uv.x*2.2+t)+(n-0.5)*0.36;",
+        "  float band1=1.0-smoothstep(0.035,0.32,abs(flow-0.12));",
+        "  float band2=1.0-smoothstep(0.02,0.26,abs(uv.y-0.28*cos(uv.x*1.55-t*0.8)-(n2-0.5)*0.3+0.22));",
+        "  float halo=exp(-4.0*length(uv-u_pointer));",
+        "  vec3 gold=vec3(0.725,0.561,0.243);",
+        "  vec3 blue=vec3(0.110,0.227,0.388);",
+        "  vec3 color=mix(blue,gold,clamp(n2+uv.x*0.25,0.0,1.0));",
+        "  float alpha=band1*0.115+band2*0.065+halo*0.035;",
+        "  gl_FragColor=vec4(color,alpha);",
+        "}"
+      ].join("\n");
+
+      function makeShader(type, source) {
+        var shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          gl.deleteShader(shader);
+          return null;
+        }
+        return shader;
+      }
+
+      var vs = makeShader(gl.VERTEX_SHADER, vertexSource);
+      var fs = makeShader(gl.FRAGMENT_SHADER, fragmentSource);
+      if (vs && fs) {
+        var fluidProgram = gl.createProgram();
+        gl.attachShader(fluidProgram, vs);
+        gl.attachShader(fluidProgram, fs);
+        gl.linkProgram(fluidProgram);
+        gl.useProgram(fluidProgram);
+
+        var buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+        var positionLoc = gl.getAttribLocation(fluidProgram, "a_position");
+        gl.enableVertexAttribArray(positionLoc);
+        gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 0, 0);
+
+        var resolutionLoc = gl.getUniformLocation(fluidProgram, "u_resolution");
+        var pointerLoc = gl.getUniformLocation(fluidProgram, "u_pointer");
+        var timeLoc = gl.getUniformLocation(fluidProgram, "u_time");
+        var fluidStart = performance.now();
+        var fluidLast = 0;
+        var fluidRaf = null;
+        var fluidVisible = true;
+        var fluidPX = .65, fluidPY = .18, fluidTargetX = .65, fluidTargetY = .18;
+
+        function resizeFluid() {
+          var rect = fluidCanvas.getBoundingClientRect();
+          var dpr = Math.min(window.devicePixelRatio || 1, finePointer ? 1.5 : 1.25);
+          var w = Math.max(1, Math.round(rect.width * dpr));
+          var h = Math.max(1, Math.round(rect.height * dpr));
+          if (fluidCanvas.width !== w || fluidCanvas.height !== h) {
+            fluidCanvas.width = w;
+            fluidCanvas.height = h;
+            gl.viewport(0, 0, w, h);
+          }
+          if (prefersReduced) renderFluid(performance.now(), true);
+        }
+
+        function renderFluid(now, singleFrame) {
+          fluidRaf = null;
+          if (!singleFrame && (!fluidVisible || document.hidden)) return;
+          if (!singleFrame && now - fluidLast < 1000 / (finePointer ? 30 : 24)) {
+            fluidRaf = requestAnimationFrame(renderFluid);
+            return;
+          }
+          fluidLast = now;
+          fluidPX += (fluidTargetX - fluidPX) * .045;
+          fluidPY += (fluidTargetY - fluidPY) * .045;
+          gl.uniform2f(resolutionLoc, fluidCanvas.width, fluidCanvas.height);
+          gl.uniform2f(pointerLoc, fluidPX, fluidPY);
+          gl.uniform1f(timeLoc, prefersReduced ? 0 : (now - fluidStart) / 1000);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          if (!prefersReduced && !singleFrame) fluidRaf = requestAnimationFrame(renderFluid);
+        }
+
+        function startFluid() {
+          if (!fluidRaf && fluidVisible && !document.hidden && !prefersReduced) {
+            fluidRaf = requestAnimationFrame(renderFluid);
+          }
+        }
+
+        heroSection.addEventListener("pointermove", function (e) {
+          var rect = heroSection.getBoundingClientRect();
+          fluidTargetX = ((e.clientX - rect.left) / rect.width - .5) * (rect.width / rect.height);
+          fluidTargetY = .5 - (e.clientY - rect.top) / rect.height;
+        }, { passive: true });
+
+        window.addEventListener("resize", resizeFluid, { passive: true });
+        document.addEventListener("visibilitychange", startFluid);
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver(function (entries) {
+            fluidVisible = entries[0].isIntersecting;
+            if (fluidVisible) startFluid();
+          }, { threshold: 0 }).observe(heroSection);
+        }
+        resizeFluid();
+        startFluid();
+      }
+    }
+  }
+
+  /* ── 14. 三维研究轨道（Canvas 透视投影） ───────────── */
+  var orbitCanvas = document.getElementById("orbitCanvas");
+  var heroScene = document.getElementById("heroScene");
+
+  if (orbitCanvas && heroScene) {
+    var orbitCtx = orbitCanvas.getContext("2d");
+    if (orbitCtx) {
+      var orbitW = 1, orbitH = 1, orbitDpr = 1;
+      var orbitRaf = null;
+      var orbitVisible = true;
+      var orbitLast = 0;
+      var orbitStart = performance.now();
+      var orbitPX = 0, orbitPY = 0, orbitTargetX = 0, orbitTargetY = 0;
+      var ringColors = ["185,143,62", "28,58,99", "185,143,62"];
+
+      function rotatePoint(point, ringIndex, time) {
+        var x = point[0], y = point[1], z = point[2];
+        var angle = ringIndex === 0 ? 1.03 : (ringIndex === 1 ? .72 : .48);
+        var c = Math.cos(angle), s = Math.sin(angle);
+        var y1 = y * c - z * s;
+        var z1 = y * s + z * c;
+        y = y1; z = z1;
+
+        angle = ringIndex === 1 ? .9 : (ringIndex === 2 ? -.68 : -.22);
+        c = Math.cos(angle); s = Math.sin(angle);
+        var x1 = x * c + z * s;
+        z1 = -x * s + z * c;
+        x = x1; z = z1;
+
+        angle = time * .16 + orbitPX * .32;
+        c = Math.cos(angle); s = Math.sin(angle);
+        x1 = x * c + z * s;
+        z1 = -x * s + z * c;
+        x = x1; z = z1;
+
+        angle = orbitPY * .22;
+        c = Math.cos(angle); s = Math.sin(angle);
+        y1 = y * c - z * s;
+        z1 = y * s + z * c;
+        return [x, y1, z1];
+      }
+
+      function resizeOrbit() {
+        var rect = orbitCanvas.getBoundingClientRect();
+        orbitDpr = Math.min(window.devicePixelRatio || 1, finePointer ? 1.5 : 1.25);
+        orbitW = Math.max(1, rect.width);
+        orbitH = Math.max(1, rect.height);
+        orbitCanvas.width = Math.round(orbitW * orbitDpr);
+        orbitCanvas.height = Math.round(orbitH * orbitDpr);
+        orbitCtx.setTransform(orbitDpr, 0, 0, orbitDpr, 0, 0);
+        if (prefersReduced) drawOrbit(1600);
+      }
+
+      function drawOrbit(now) {
+        orbitCtx.clearRect(0, 0, orbitW, orbitH);
+        orbitPX += (orbitTargetX - orbitPX) * .06;
+        orbitPY += (orbitTargetY - orbitPY) * .06;
+        var time = prefersReduced ? 1.6 : (now - orbitStart) / 1000;
+        var baseScale = Math.min(orbitW, orbitH) * .32;
+        var cx = orbitW / 2;
+        var cy = orbitH / 2;
+
+        for (var ring = 0; ring < 3; ring++) {
+          var points = [];
+          var count = 96;
+          var phase = ring * .72;
+          for (var i = 0; i <= count; i++) {
+            var a = (i / count) * Math.PI * 2 + phase;
+            var radius = 1 + ring * .12;
+            var p = rotatePoint([Math.cos(a) * radius, Math.sin(a) * radius, 0], ring, time + ring * 2.4);
+            var perspective = 3.7 / (4.4 - p[2]);
+            points.push({
+              x: cx + p[0] * baseScale * perspective,
+              y: cy + p[1] * baseScale * perspective,
+              z: p[2]
+            });
+          }
+
+          for (var j = 0; j < count; j++) {
+            var p1 = points[j], p2 = points[j + 1];
+            var depth = (p1.z + 1.35) / 2.7;
+            orbitCtx.beginPath();
+            orbitCtx.moveTo(p1.x, p1.y);
+            orbitCtx.lineTo(p2.x, p2.y);
+            orbitCtx.strokeStyle = "rgba(" + ringColors[ring] + "," + (.055 + depth * .19).toFixed(3) + ")";
+            orbitCtx.lineWidth = .55 + depth * .75;
+            orbitCtx.stroke();
+
+            if (j % 12 === 0) {
+              orbitCtx.beginPath();
+              orbitCtx.arc(p1.x, p1.y, 1.2 + depth * 1.7, 0, Math.PI * 2);
+              orbitCtx.fillStyle = "rgba(" + ringColors[ring] + "," + (.22 + depth * .48).toFixed(3) + ")";
+              orbitCtx.fill();
+            }
+          }
+        }
+      }
+
+      function animateOrbit(now) {
+        orbitRaf = null;
+        if (!orbitVisible || document.hidden) return;
+        if (now - orbitLast < 1000 / (finePointer ? 30 : 24)) {
+          orbitRaf = requestAnimationFrame(animateOrbit);
+          return;
+        }
+        orbitLast = now;
+        drawOrbit(now);
+        orbitRaf = requestAnimationFrame(animateOrbit);
+      }
+
+      function startOrbit() {
+        if (!orbitRaf && orbitVisible && !document.hidden && !prefersReduced) {
+          orbitRaf = requestAnimationFrame(animateOrbit);
+        }
+      }
+
+      heroScene.addEventListener("pointermove", function (e) {
+        var rect = heroScene.getBoundingClientRect();
+        orbitTargetX = (e.clientX - rect.left) / rect.width - .5;
+        orbitTargetY = (e.clientY - rect.top) / rect.height - .5;
+      }, { passive: true });
+      heroScene.addEventListener("pointerleave", function () {
+        orbitTargetX = 0;
+        orbitTargetY = 0;
+      }, { passive: true });
+      window.addEventListener("resize", resizeOrbit, { passive: true });
+      document.addEventListener("visibilitychange", startOrbit);
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          orbitVisible = entries[0].isIntersecting;
+          if (orbitVisible) startOrbit();
+        }, { threshold: 0 }).observe(heroScene);
+      }
+      resizeOrbit();
+      if (prefersReduced) drawOrbit(1600);
+      else startOrbit();
+    }
   }
 
   measure();

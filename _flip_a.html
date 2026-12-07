@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOWEN LAB · 香港浸会大学 · 计算机视觉与人工智能研究团队</title>
+  <meta name="description" content="BOWEN LAB — 香港浸会大学计算机视觉与人工智能研究团队。研究兴趣：大语言模型、计算机视觉、AI for Science、医学人工智能。" />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=18" />
+<style>[data-reveal]{opacity:1!important;transform:none!important;transition:none!important}.loader{display:none!important}html{scroll-behavior:auto!important}</style>
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () { window.scrollTo(0, 290); }, 2600);
+});
+</script>
+</head>
+<body>
+
+  <!-- ══════════ 开场动画 / Loader ══════════ -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-inner">
+      <img class="loader-logo" src="assets/logo.png" alt="" />
+      <div class="loader-word" aria-hidden="true">
+        <span>B</span><span>O</span><span>W</span><span>E</span><span>N</span>
+        <span class="loader-gap"></span>
+        <span>L</span><span>A</span><span>B</span>
+      </div>
+      <div class="loader-bar"><i></i></div>
+      <p class="loader-sub">Hong Kong Baptist University</p>
+    </div>
+  </div>
+
+  <!-- ══════════ 吸顶导航 ══════════ -->
+  <header class="site-header" id="siteHeader">
+    <div class="nav-wrap">
+      <a class="brand" href="#hero">
+        <img class="brand-mark" src="assets/logo.png" alt="BOWEN LAB 标志" />
+        <span class="brand-text">BOWEN<em>LAB</em></span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="主导航">
+        <ul class="nav-list">
+          <li><a class="nav-link is-active" href="#hero">首页</a></li>
+          <li><a class="nav-link" href="#about">关于</a></li>
+          <li class="has-dropdown">
+            <a class="nav-link" href="#research">研究<svg class="caret" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+            <div class="dropdown">
+              <a href="#research"><strong>发表论文</strong><small>Publications · EI 会议论文</small></a>
+              <a href="#about"><strong>实验室介绍</strong><small>About the Lab</small></a>
+            </div>
+          </li>
+          <li class="has-dropdown">
+            <a class="nav-link" href="#projects">项目<svg class="caret" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+            <div class="dropdown">
+              <a href="#projects"><strong>RollCall</strong><small>通用考勤与出勤时长管理</small></a>
+              <a href="#projects"><strong>Campus-agent-bridge</strong><small>让 AI 网关拥有 agent 能力</small></a>
+            </div>
+          </li>
+          <li><a class="nav-link" href="#team">团队</a></li>
+          <li><a class="nav-link" href="#contact">联系</a></li>
+        </ul>
+        <a class="nav-cta" href="https://github.com/SuperPatrick06" target="_blank" rel="noopener">
+          GitHub
+          <svg viewBox="0 0 12 12"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="scroll-progress" id="scrollProgress"></div>
+  </header>
+
+  <!-- 滚动进入正文时的极浅背景 Logo -->
+  <div class="scroll-mark" id="scrollMark" aria-hidden="true">
+    <img src="assets/logo.png" alt="" />
+  </div>
+
+  <main>
+
+    <!-- ══════════ Hero 开屏 ══════════ -->
+    <section class="hero" id="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <canvas class="fluid-canvas" id="fluidCanvas"></canvas>
+        <span class="hero-aurora hero-aurora-one"></span>
+        <span class="hero-aurora hero-aurora-two"></span>
+        <span class="hero-grid"></span>
+      </div>
+
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow" data-reveal>
+            <span class="eyebrow-dot"></span>
+            Hong Kong Baptist University · 香港浸会大学
+          </p>
+          <h1 class="hero-title" data-reveal style="--d:.12s">
+            <span class="line">BOWEN</span>
+            <span class="line line-accent">LAB<em>®</em></span>
+          </h1>
+          <p class="hero-tagline" data-reveal style="--d:.24s">
+            计算机视觉 · 人工智能
+          </p>
+          <p class="hero-desc" data-reveal style="--d:.34s">
+            我们是一支年轻的团队，只做一件朴素的事：让研究，
+            去回应人们真正需要解决的问题。跑分终会被刷新，榜首总会易主，
+            <strong>唯有那些能为现实解困的答案</strong>，能在时间里留下来。
+          </p>
+          <div class="hero-actions" data-reveal style="--d:.44s">
+            <a class="btn btn-solid" href="#research">
+              探索研究
+              <svg viewBox="0 0 14 14"><path d="M2 7h10M8 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="#projects">开源项目</a>
+          </div>
+        </div>
+
+        <div class="hero-visual" data-reveal style="--d:.3s">
+          <div class="hero-scene" id="heroScene">
+            <canvas class="orbit-canvas" id="orbitCanvas" aria-hidden="true"></canvas>
+            <span class="scene-orbit scene-orbit-one" aria-hidden="true"></span>
+            <span class="scene-orbit scene-orbit-two" aria-hidden="true"></span>
+
+            <div class="portrait-frame" id="portraitFrame" data-tilt="7">
+              <div class="portrait-glow" aria-hidden="true"></div>
+              <span class="portrait-shine" aria-hidden="true"></span>
+              <img class="portrait portrait-logo" src="assets/logo.png" alt="BOWEN LAB 标志" />
+              <div class="portrait-caption">
+                <strong>Hong Kong Baptist University</strong>
+                <span>计算机视觉与人工智能研究团队</span>
+              </div>
+            </div>
+
+            <span class="scene-chip scene-chip-cv" aria-hidden="true"><i></i>Computer Vision</span>
+            <span class="scene-chip scene-chip-ai" aria-hidden="true"><i></i>AI for Science</span>
+            <span class="scene-index" aria-hidden="true">RESEARCH · IN MOTION</span>
+          </div>
+        </div>
+      </div>
+
+      <a class="scroll-cue" href="#about" aria-label="向下滚动">
+        <span class="scroll-cue-track"><i></i></span>
+        <span class="scroll-cue-text">SCROLL</span>
+      </a>
+    </section>
+
+    <!-- ══════════ 关于 + 数字 ══════════ -->
+    <section class="about section" id="about">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker" data-reveal><span>01</span> About the Lab</p>
+          <h2 class="section-title" data-reveal style="--d:.1s">
+            一支 <em>永远敢出发</em> 的团队
+          </h2>
+        </div>
+
+        <div class="about-grid">
+          <p class="about-lead" data-reveal>
+            以勇气为歌，我们一直在路上。
+            <strong>「勇气，是人类最伟大的赞歌。」</strong>
+            这是我们笃信的准则——去碰那些悬而未决的难题，
+            去坦然面对暂时的失败，去等一个慢一点、却更诚实的结论。
+          </p>
+          <div class="about-side" data-reveal style="--d:.15s">
+            <p>
+              科研没有捷径，唯有日复一日的硬功夫。想到就去做，做就做到极致；
+              跌倒了，拍拍灰继续向前。「努力、努力、再努力」从来不是口号，
+              而是把每一天过扎实的唯一办法。
+            </p>
+            <p class="about-note">Members — GUAN Bowen（负责人）· JIANG Meng（研究成员）等。</p>
+          </div>
+        </div>
+
+        <div class="stats" data-reveal style="--d:.2s">
+          <div class="stat">
+            <span class="stat-num" data-count="2">0</span>
+            <span class="stat-label">EI / ACM 会议论文<sup>2026</sup></span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" data-count="2">0</span>
+            <span class="stat-label">开源工程项目<sup>MIT</sup></span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" data-count="4">0</span>
+            <span class="stat-label">核心研究方向<sup>Foci</sup></span>
+          </div>
+          <div class="stat">
+            <span class="stat-num stat-text">HKBU</span>
+            <span class="stat-label">香港浸会大学<sup>Hong Kong</sup></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 研究成果 ══════════ -->
+    <section class="research section" id="research">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker" data-reveal><span>02</span> Publications</p>
+          <h2 class="section-title" data-reveal style="--d:.1s">研究成果<em> · Peer-Reviewed</em></h2>
+          <p class="section-desc" data-reveal style="--d:.18s">
+            两篇 EI / ACM 会议论文，围绕「可信内容」与「可靠感知」两条主线展开。
+          </p>
+        </div>
+
+        <div class="paper-list">
+          <article class="paper-card" data-reveal>
+            <div class="paper-meta">
+              <span class="paper-index">PAPER 01</span>
+              <span class="paper-venue">CVAA 2026 · IEEE Xplore</span>
+            </div>
+            <h3 class="paper-title">
+              Robust Image Watermarking in the Generative AI Era:
+              Attacks, Detection, and Evaluation
+            </h3>
+            <p class="paper-authors">Bowen Guan<sup>*</sup> · Yijun Wang — Hong Kong Baptist University</p>
+            <p class="paper-abs">
+              面向 AI 生成图像的鲁棒水印综述：以嵌入时机为主分类轴，区分后生成与生成中方法；
+              将攻击组织为信号处理、几何、物理与再生四族，并把存在性检测、信息恢复、来源归属
+              作为独立评估任务，指明标准化攻击集、跨模型评估与部署导向基准三大缺口。
+            </p>
+            <div class="paper-foot">
+              <div class="paper-tags"><span>Generative AI</span><span>Image Watermarking</span><span>Content Provenance</span></div>
+              <a class="paper-link" href="https://doi.org/10.1109/CVAA71532.2026.11782275" target="_blank" rel="noopener">
+                DOI
+                <svg viewBox="0 0 12 12"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="paper-card" data-reveal style="--d:.12s">
+            <div class="paper-meta">
+              <span class="paper-index">PAPER 02</span>
+              <span class="paper-venue">BDICN 2026 · ACM, Kuala Lumpur</span>
+            </div>
+            <h3 class="paper-title">
+              Enhancing ADAS Reliability Under Adverse Weather:
+              Computer Vision Challenges and Advanced Dehazing Solutions
+            </h3>
+            <p class="paper-authors">Bowen Guan<sup>*</sup> — Department of Computer Science, HKBU</p>
+            <p class="paper-abs">
+              聚焦雨雾天气下的图像退化处理这一核心场景：分析图像对比度下降、细节模糊与
+              伪影噪声对特征提取与目标识别的连锁影响，系统阐述从传统算法（暗通道先验等）
+              到深度学习的去雾技术响应路径，为提升辅助驾驶的场景鲁棒性提供思路。
+            </p>
+            <div class="paper-foot">
+              <div class="paper-tags"><span>ADAS</span><span>Image Dehazing</span><span>Robust Perception</span></div>
+              <a class="paper-link" href="https://doi.org/10.1145/3801228.3801338" target="_blank" rel="noopener">
+                DOI
+                <svg viewBox="0 0 12 12"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 开源项目 ══════════ -->
+    <section class="projects section" id="projects">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker" data-reveal><span>03</span> Open Source</p>
+          <h2 class="section-title" data-reveal style="--d:.1s">开源项目<em> · Built to be Used</em></h2>
+          <p class="section-desc" data-reveal style="--d:.18s">
+            研究之外，我们更相信「好用」——两个 MIT 开源项目，解决真实团队的真实问题。
+          </p>
+        </div>
+
+        <div class="project-grid">
+          <article class="project-card" data-reveal>
+            <a class="project-media" href="https://github.com/SuperPatrick06/RollCall" target="_blank" rel="noopener" data-project="rollcall">
+              <img src="assets/proj-rollcall-1.jpg" alt="RollCall 通用考勤与出勤时长管理系统" loading="lazy" decoding="async" />
+              <img class="project-media-alt" src="assets/proj-rollcall-2.jpg" alt="RollCall 出勤数据分析" loading="lazy" decoding="async" />
+              <span class="project-overlay"><b>快速预览 · Quick View</b></span>
+            </a>
+            <div class="project-body">
+              <div class="project-head">
+                <h3>RollCall</h3>
+                <span class="project-badge">MIT</span>
+              </div>
+              <p class="project-sub">通用考勤与出勤时长管理系统</p>
+              <p class="project-desc">
+                签到 · 时长排行 · 考核成绩 · 违规扣时 · 出勤分析 · 邮件月报。
+                围绕「出勤时长」建模，自托管部署、数据自持，为社团、学生组织与志愿队而生。
+              </p>
+              <div class="project-tags"><span>React</span><span>FastAPI</span><span>SQLite</span><span>多端适配</span></div>
+              <a class="project-link" href="https://github.com/SuperPatrick06/RollCall" target="_blank" rel="noopener">
+                github.com/SuperPatrick06/RollCall
+                <svg viewBox="0 0 12 12"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="project-card" data-reveal style="--d:.12s">
+            <a class="project-media" href="https://github.com/SuperPatrick06/Campus-agent-bridge" target="_blank" rel="noopener" data-project="bridge">
+              <img src="assets/proj-bridge-1.jpg" alt="Campus-agent-bridge 项目封面" loading="lazy" decoding="async" />
+              <img class="project-media-alt" src="assets/proj-bridge-2.jpg" alt="Campus-agent-bridge 工作原理" loading="lazy" decoding="async" />
+              <span class="project-overlay"><b>快速预览 · Quick View</b></span>
+            </a>
+            <div class="project-body">
+              <div class="project-head">
+                <h3>Campus-agent-bridge</h3>
+                <span class="project-badge">MIT</span>
+              </div>
+              <p class="project-sub">把只有 chat 能力的 AI 网关，变成真正的 agent</p>
+              <p class="project-desc">
+                跑在 Codex 与校园网关之间的本地代理：协议清洗、工具双向翻译、沙箱解锁。
+                网关零改动、无云端中转、零 npm 依赖，隐私优先，21 项测试保驾护航。
+              </p>
+              <div class="project-tags"><span>Node.js</span><span>OpenAI Codex</span><span>零依赖</span><span>隐私优先</span></div>
+              <a class="project-link" href="https://github.com/SuperPatrick06/Campus-agent-bridge" target="_blank" rel="noopener">
+                github.com/SuperPatrick06/Campus-agent-bridge
+                <svg viewBox="0 0 12 12"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 团队 ══════════ -->
+    <section class="team section" id="team">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker" data-reveal><span>04</span> The Team</p>
+          <h2 class="section-title" data-reveal style="--d:.1s">团队成员<em> · Small but Sharp</em></h2>
+        </div>
+
+        <div class="team-grid">
+          <article class="member-card member-leader" data-reveal>
+            <div class="member-photo">
+              <img src="assets/avatar.jpg" alt="GUAN Bowen 照片" loading="lazy" decoding="async" />
+            </div>
+            <div class="member-info">
+              <p class="member-role">Lab Leader · 负责人</p>
+              <h3 class="member-name">GUAN Bowen</h3>
+              <p class="member-org">香港浸会大学 计算机科学系 · Department of Computer Science, HKBU</p>
+              <p class="member-bio">
+                研究兴趣：大语言模型、计算机视觉、AI for Science、医学人工智能。
+                以第一作者身份发表 EI 会议论文多篇，目前带领团队探索上述方向的前沿问题。
+              </p>
+              <a class="member-mail" href="mailto:24265713@life.hkbu.edu.hk">24265713@life.hkbu.edu.hk</a>
+            </div>
+          </article>
+
+          <article class="member-card" data-reveal style="--d:.12s">
+            <div class="member-initial">JM</div>
+            <div class="member-info">
+              <p class="member-role">Research Member · 研究成员</p>
+              <h3 class="member-name">JIANG Meng</h3>
+              <p class="member-org">香港浸会大学 计算机科学系 · Department of Computer Science, HKBU</p>
+              <p class="member-bio">
+                研究兴趣：Agent Memory。
+                以第一作者发表 IEEE 会议论文一篇。
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 联系 / CTA ══════════ -->
+    <section class="contact section" id="contact">
+      <div class="container">
+        <div class="contact-panel" data-reveal>
+          <div class="contact-orbit" aria-hidden="true"><i></i><i></i><b></b></div>
+          <p class="section-kicker light"><span>05</span> Get in Touch</p>
+          <h2 class="contact-title">
+            对我们的研究感兴趣？<br />
+            <em>Let's talk.</em>
+          </h2>
+          <p class="contact-desc">
+            无论是学术合作、开源共建，还是想加入 BOWEN LAB 一起做点有意思的事——
+            欢迎随时与我们联系。
+          </p>
+          <div class="contact-actions">
+            <a class="btn btn-gold" href="mailto:24265713@life.hkbu.edu.hk">
+              发送邮件
+              <svg viewBox="0 0 14 14"><path d="M2 7h10M8 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn-outline-light" href="https://github.com/SuperPatrick06" target="_blank" rel="noopener">访问 GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════ 页脚 ══════════ -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#hero">
+          <img class="brand-mark" src="assets/logo.png" alt="" />
+          <span class="brand-text">BOWEN<em>LAB</em></span>
+        </a>
+        <p>计算机视觉与人工智能研究团队<br />香港浸会大学 · Hong Kong Baptist University</p>
+      </div>
+      <div class="footer-col">
+        <h4>导航</h4>
+        <a href="#about">关于实验室</a>
+        <a href="#research">研究成果</a>
+        <a href="#projects">开源项目</a>
+        <a href="#team">团队成员</a>
+      </div>
+      <div class="footer-col">
+        <h4>项目</h4>
+        <a href="https://github.com/SuperPatrick06/RollCall" target="_blank" rel="noopener">RollCall</a>
+        <a href="https://github.com/SuperPatrick06/Campus-agent-bridge" target="_blank" rel="noopener">Campus-agent-bridge</a>
+      </div>
+      <div class="footer-col">
+        <h4>联系</h4>
+        <a href="mailto:24265713@life.hkbu.edu.hk">24265713@life.hkbu.edu.hk</a>
+        <a href="https://github.com/SuperPatrick06" target="_blank" rel="noopener">GitHub · SuperPatrick06</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span id="year">2026</span> BOWEN LAB · Hong Kong Baptist University. All rights reserved.</p>
+      <a class="back-top" href="#hero">
+        回到顶部
+        <svg viewBox="0 0 12 12"><path d="M6 10V2M2.5 5.5L6 2l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </footer>
+
+  <!-- ══════════ 项目快速预览弹层 ══════════ -->
+  <div class="modal" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel">
+      <button class="modal-close" data-modal-close aria-label="关闭">
+        <svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <header class="modal-head">
+        <div class="modal-head-text">
+          <div class="modal-meta">
+            <span class="modal-badge" id="modalBadge"></span>
+            <span class="modal-venue" id="modalVenue"></span>
+          </div>
+          <h3 class="modal-title" id="modalTitle"></h3>
+          <p class="modal-sub" id="modalSub"></p>
+        </div>
+      </header>
+
+      <div class="modal-layout" id="modalViewer">
+        <div class="viewer-img">
+          <img id="modalImg" src="" alt="" />
+          <button class="viewer-arrow viewer-prev" id="modalPrev" aria-label="上一页">
+            <svg viewBox="0 0 12 12"><path d="M7.5 2L3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="viewer-arrow viewer-next" id="modalNext" aria-label="下一页">
+            <svg viewBox="0 0 12 12"><path d="M4.5 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="modal-info">
+          <div class="viewer-count"><b id="modalPageIndex">01</b> / <span id="modalPageTotal">05</span></div>
+          <h4 class="viewer-page-title" id="modalPageTitle"></h4>
+          <p class="viewer-page-desc" id="modalPageDesc"></p>
+          <div class="viewer-dots" id="modalDots"></div>
+          <div class="info-foot">
+            <div class="foot-group">
+              <h5>核心功能</h5>
+              <div class="modal-tags" id="modalFeatures"></div>
+            </div>
+            <div class="foot-group">
+              <h5>技术栈</h5>
+              <div class="modal-tags" id="modalTech"></div>
+            </div>
+            <a class="btn btn-solid" id="modalLink" href="#" target="_blank" rel="noopener">
+              前往 GitHub
+              <svg viewBox="0 0 12 12"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ 鼠标光效 ══════════ -->
+  <div class="cursor-layer" id="cursorLayer" aria-hidden="true">
+    <span class="cursor-glow" id="cursorGlow"></span>
+    <span class="cursor-ring" id="cursorRing"></span>
+    <span class="cursor-dot" id="cursorDot"></span>
+  </div>
+
+  <script src="js/main.js?v=18"></script>
+</body>
+</html>

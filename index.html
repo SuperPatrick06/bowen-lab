@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=15" />
+  <link rel="stylesheet" href="css/style.css?v=18" />
 </head>
 <body>
 
@@ -69,11 +69,19 @@
     <div class="scroll-progress" id="scrollProgress"></div>
   </header>
 
+  <!-- 滚动进入正文时的极浅背景 Logo -->
+  <div class="scroll-mark" id="scrollMark" aria-hidden="true">
+    <img src="assets/logo.png" alt="" />
+  </div>
+
   <main>
 
     <!-- ══════════ Hero 开屏 ══════════ -->
     <section class="hero" id="hero">
       <div class="hero-bg" aria-hidden="true">
+        <canvas class="fluid-canvas" id="fluidCanvas"></canvas>
+        <span class="hero-aurora hero-aurora-one"></span>
+        <span class="hero-aurora hero-aurora-two"></span>
         <span class="hero-grid"></span>
       </div>
 
@@ -105,13 +113,25 @@
         </div>
 
         <div class="hero-visual" data-reveal style="--d:.3s">
-          <div class="portrait-frame" id="portraitFrame">
-            <div class="portrait-glow" aria-hidden="true"></div>
-            <img class="portrait portrait-logo" src="assets/logo.png" alt="BOWEN LAB 标志" />
-            <div class="portrait-caption">
-              <strong>Hong Kong Baptist University</strong>
-              <span>计算机视觉与人工智能研究团队</span>
+          <div class="hero-scene" id="heroScene">
+            <canvas class="orbit-canvas" id="orbitCanvas" aria-hidden="true"></canvas>
+            <span class="scene-orbit scene-orbit-one" aria-hidden="true"></span>
+            <span class="scene-orbit scene-orbit-two" aria-hidden="true"></span>
+
+            <div class="portrait-frame" id="portraitFrame" data-tilt="7">
+              <div class="portrait-glow" aria-hidden="true"></div>
+              <span class="portrait-shine" aria-hidden="true"></span>
+              <div class="card-back" aria-hidden="true"></div>
+              <img class="portrait portrait-logo" src="assets/logo.png" alt="BOWEN LAB 标志" />
+              <div class="portrait-caption">
+                <strong>Hong Kong Baptist University</strong>
+                <span>计算机视觉与人工智能研究团队</span>
+              </div>
             </div>
+
+            <span class="scene-chip scene-chip-cv" aria-hidden="true"><i></i>Computer Vision</span>
+            <span class="scene-chip scene-chip-ai" aria-hidden="true"><i></i>AI for Science</span>
+            <span class="scene-index" aria-hidden="true">RESEARCH · IN MOTION</span>
           </div>
         </div>
       </div>
@@ -341,6 +361,7 @@
     <section class="contact section" id="contact">
       <div class="container">
         <div class="contact-panel" data-reveal>
+          <div class="contact-orbit" aria-hidden="true"><i></i><i></i><b></b></div>
           <p class="section-kicker light"><span>05</span> Get in Touch</p>
           <h2 class="contact-title">
             对我们的研究感兴趣？<br />
@@ -459,6 +480,6 @@
     <span class="cursor-dot" id="cursorDot"></span>
   </div>
 
-  <script src="js/main.js?v=15"></script>
+  <script src="js/main.js?v=18"></script>
 </body>
 </html>
