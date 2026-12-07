@@ -1219,13 +1219,13 @@ body.has-cursor .nav-link { cursor: none; }
   will-change: transform;
 }
 .cursor-glow {
-  width: 560px;
-  height: 560px;
-  margin: -280px 0 0 -280px;
+  width: 620px;
+  height: 620px;
+  margin: -310px 0 0 -310px;
   background: radial-gradient(
     circle,
-    rgba(212, 181, 120, .20) 0%,
-    rgba(212, 181, 120, .09) 36%,
+    rgba(212, 181, 120, .34) 0%,
+    rgba(212, 181, 120, .15) 34%,
     rgba(212, 181, 120, 0) 68%
   );
 }
@@ -1233,7 +1233,7 @@ body.has-cursor .nav-link { cursor: none; }
   width: 28px;
   height: 28px;
   margin: -14px 0 0 -14px;
-  border: 1px solid rgba(185, 143, 62, .5);
+  border: 1px solid rgba(185, 143, 62, .7);
   transition:
     width .28s var(--ease),
     height .28s var(--ease),
@@ -1245,8 +1245,8 @@ body.has-cursor .nav-link { cursor: none; }
   width: 54px;
   height: 54px;
   margin: -27px 0 0 -27px;
-  background: rgba(185, 143, 62, .1);
-  border-color: rgba(185, 143, 62, .85);
+  background: rgba(185, 143, 62, .16);
+  border-color: rgba(185, 143, 62, .95);
 }
 
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
