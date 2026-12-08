@@ -1748,9 +1748,7 @@ body.has-cursor .nav-link { cursor: none; }
   z-index: 2;
 }
 
-/* 轻量模式：帧率不足时自动隐藏次要装饰，保证滚动第一优先 */
-body.perf-low .fluid-canvas,
-body.perf-low .orbit-canvas,
+/* 轻量模式：画布冻结为静态帧（由 JS 处理，保留视觉），只隐藏次要小装饰 */
 body.perf-low .scene-orbit,
 body.perf-low .scene-index {
   display: none !important;
@@ -1760,6 +1758,20 @@ body.perf-low [data-reveal] {
 }
 body.perf-low .hero-scene .portrait-frame {
   box-shadow: 0 18px 40px -22px rgba(13, 34, 64, .3);
+}
+
+/* WebGL 不可用时的兜底：静态光晕渐变，氛围不缺席 */
+body.no-webgl .fluid-canvas {
+  display: none;
+}
+body.no-webgl .hero-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(900px 520px at 82% -10%, rgba(185, 143, 62, .17), transparent 62%),
+    radial-gradient(760px 480px at -6% 110%, rgba(28, 58, 99, .15), transparent 64%);
+  pointer-events: none;
 }
 .hero-visual {
   perspective: 1600px;

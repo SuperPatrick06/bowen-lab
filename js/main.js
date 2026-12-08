@@ -64,6 +64,18 @@
   var ticking = false;
   var measureTimer = null;
 
+  // 自适应降级：perf-low 时画布冻结为静态帧（不隐藏），性能恢复后自动续播
+  var perfLow = false;
+  var perfStatics = [];
+  var perfStarters = [];
+  function setPerfMode(on) {
+    if (perfLow === on) return;
+    perfLow = on;
+    document.body.classList.toggle("perf-low", on);
+    var list = on ? perfStatics : perfStarters;
+    for (var i = 0; i < list.length; i++) list[i]();
+  }
+
   function onScroll() {
     var y = window.scrollY || window.pageYOffset;
 
@@ -637,13 +649,18 @@
   var heroSection = document.getElementById("hero");
 
   if (fluidCanvas && heroSection) {
+    // 不指定 powerPreference：双显卡机器上 low-power 可能被驱动直接拒绝创建上下文
     var gl = fluidCanvas.getContext("webgl", {
       alpha: true,
       antialias: false,
       depth: false,
-      stencil: false,
-      powerPreference: "low-power"
+      stencil: false
     });
+
+    if (!gl) {
+      // WebGL 被禁用/不支持时：换用 CSS 静态光晕兜底，氛围感保留
+      document.body.classList.add("no-webgl");
+    }
 
     if (gl) {
       var vertexSource = [
@@ -738,6 +755,11 @@
         function renderFluid(now, singleFrame) {
           fluidRaf = null;
           if (!singleFrame && (!fluidVisible || document.hidden)) return;
+          // 降级模式：画一帧静态图后停止，恢复性能时由 setPerfMode 重启
+          if (!singleFrame && perfLow) {
+            renderFluid(now, true);
+            return;
+          }
           if (!singleFrame && scrollBusy) {
             fluidRaf = requestAnimationFrame(renderFluid);
             return;
@@ -753,7 +775,7 @@
           gl.uniform2f(pointerLoc, fluidPX, fluidPY);
           gl.uniform1f(timeLoc, prefersReduced ? 0 : (now - fluidStart) / 1000);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
-          if (!prefersReduced && !singleFrame) fluidRaf = requestAnimationFrame(renderFluid);
+          if (!prefersReduced && !singleFrame && !perfLow) fluidRaf = requestAnimationFrame(renderFluid);
         }
 
         function startFluid() {
@@ -788,6 +810,8 @@
             if (fluidVisible) startFluid();
           }, { threshold: 0 }).observe(heroSection);
         }
+        perfStatics.push(function () { renderFluid(performance.now(), true); });
+        perfStarters.push(startFluid);
         resizeFluid();
         startFluid();
       }
@@ -873,24 +897,40 @@
           }
 
           // 前后两段连续弧线各描一笔：近处亮、远处淡，保留纵深层次
-          var frontPath = new Path2D();
-          var backPath = new Path2D();
-          var cur = pts[0].z >= 0 ? frontPath : backPath;
-          cur.moveTo(pts[0].x, pts[0].y);
+          // （用 beginPath 两遍描边，不依赖 Path2D，兼容老浏览器）
+          orbitCtx.beginPath();
+          var inBack = false;
           for (var j = 1; j <= count; j++) {
-            var seg = pts[j].z >= 0 ? frontPath : backPath;
-            if (seg !== cur) {
-              seg.moveTo(pts[j - 1].x, pts[j - 1].y);
-              cur = seg;
+            if (pts[j].z < 0) {
+              if (!inBack) {
+                orbitCtx.moveTo(pts[j - 1].x, pts[j - 1].y);
+                inBack = true;
+              }
+              orbitCtx.lineTo(pts[j].x, pts[j].y);
+            } else {
+              inBack = false;
             }
-            cur.lineTo(pts[j].x, pts[j].y);
           }
           orbitCtx.strokeStyle = "rgba(" + ringColors[ring] + ",.085)";
           orbitCtx.lineWidth = .7;
-          orbitCtx.stroke(backPath);
+          orbitCtx.stroke();
+
+          orbitCtx.beginPath();
+          var inFront = false;
+          for (var j2 = 1; j2 <= count; j2++) {
+            if (pts[j2].z >= 0) {
+              if (!inFront) {
+                orbitCtx.moveTo(pts[j2 - 1].x, pts[j2 - 1].y);
+                inFront = true;
+              }
+              orbitCtx.lineTo(pts[j2].x, pts[j2].y);
+            } else {
+              inFront = false;
+            }
+          }
           orbitCtx.strokeStyle = "rgba(" + ringColors[ring] + ",.22)";
           orbitCtx.lineWidth = 1;
-          orbitCtx.stroke(frontPath);
+          orbitCtx.stroke();
 
           // 深度光点：数量少，保留空间纵深提示
           for (var k = 0; k < count; k += 12) {
@@ -908,6 +948,11 @@
       function animateOrbit(now) {
         orbitRaf = null;
         if (!orbitVisible || document.hidden) return;
+        // 降级模式：画一帧静态图后停止，恢复性能时由 setPerfMode 重启
+        if (perfLow) {
+          drawOrbit(1600);
+          return;
+        }
         if (scrollBusy) {
           orbitRaf = requestAnimationFrame(animateOrbit);
           return;
@@ -918,7 +963,7 @@
         }
         orbitLast = now;
         drawOrbit(now);
-        orbitRaf = requestAnimationFrame(animateOrbit);
+        if (!perfLow) orbitRaf = requestAnimationFrame(animateOrbit);
       }
 
       function startOrbit() {
@@ -956,29 +1001,57 @@
           if (orbitVisible) startOrbit();
         }, { threshold: 0 }).observe(heroScene);
       }
+      perfStatics.push(function () { drawOrbit(1600); });
+      perfStarters.push(startOrbit);
       resizeOrbit();
       startOrbit();
     }
   }
 
-  /* ── 15. 自适应降级：帧率过低时进入轻量模式 ───────── */
+  /* ── 15. 自适应降级：稳定期帧率持续过低才进入轻量模式 ── */
+  /* 关键：不在加载期采样（字体/图片解码抖动会误判），且可自动恢复 */
   (function () {
     if (prefersReduced) return;
     var samples = [];
     var last = 0;
+    var badRounds = 0;
+    var goodRounds = 0;
+
     function probe(now) {
       if (last) samples.push(now - last);
       last = now;
-      if (samples.length < 90) {
+      if (samples.length < 60) {
         requestAnimationFrame(probe);
         return;
       }
-      samples.sort(function (a, b) { return a - b; });
-      var med = samples[Math.floor(samples.length / 2)] || 0;
-      // 中位帧间隔 > 22ms（低于约 45fps）时，自动切到轻量模式
-      if (med > 22) document.body.classList.add("perf-low");
+      var sorted = samples.slice().sort(function (a, b) { return a - b; });
+      var med = sorted[Math.floor(sorted.length / 2)] || 0;
+      samples = [];
+      last = 0;
+
+      if (med > 34) { badRounds++; goodRounds = 0; }   // 持续低于约 30fps
+      else if (med < 22) { goodRounds++; badRounds = 0; } // 高于约 45fps
+
+      // 连续两轮慢才降级（防一次抖动误杀），连续两轮快才恢复
+      if (badRounds >= 2) setPerfMode(true);
+      if (goodRounds >= 2) setPerfMode(false);
+
+      // 6 秒后复测，持续观察
+      setTimeout(function () {
+        last = 0;
+        requestAnimationFrame(probe);
+      }, 6000);
     }
-    requestAnimationFrame(probe);
+
+    function begin() {
+      // 等加载完成、抖动平息后再开始采样
+      setTimeout(function () {
+        last = 0;
+        requestAnimationFrame(probe);
+      }, 1500);
+    }
+    if (document.readyState === "complete") begin();
+    else window.addEventListener("load", begin);
   })();
 
   /* ── 16. 团队轮播（一屏 3 张，左右翻页） ─────────── */
