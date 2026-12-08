@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=26" />
+  <link rel="stylesheet" href="css/style.css?v=27" />
 </head>
 <body>
 
@@ -155,7 +155,7 @@
               跌倒了，拍拍灰继续向前。「努力、努力、再努力」从来不是口号，
               而是把每一天过扎实的唯一办法。
             </p>
-            <p class="about-note">Members — GUAN Bowen（负责人）· JIANG Meng（研究成员）· ZHANG Yixuan（研究成员）等。</p>
+            <p class="about-note">Members — GUAN Bowen（负责人）· JIANG Meng · ZHANG Yixuan · TONG Bolai（研究成员）等。</p>
           </div>
         </div>
 
@@ -314,49 +314,77 @@
           <h2 class="section-title" data-reveal style="--d:.1s">团队成员<em> · Small but Sharp</em></h2>
         </div>
 
-        <div class="team-grid">
-          <article class="member-card member-leader" data-reveal>
-            <div class="member-photo">
-              <img src="assets/avatar.jpg" alt="GUAN Bowen 照片" loading="lazy" decoding="async" />
-            </div>
-            <div class="member-info">
-              <p class="member-role">Lab Leader · 负责人</p>
-              <h3 class="member-name">GUAN Bowen</h3>
-              <p class="member-org">香港浸会大学 计算机科学系 · Department of Computer Science, HKBU</p>
-              <p class="member-bio">
-                研究兴趣：大语言模型、计算机视觉、AI for Science、医学人工智能。
-                以第一作者身份发表 EI 会议论文多篇，目前带领团队探索上述方向的前沿问题。
-              </p>
-              <a class="member-mail" href="mailto:24265713@life.hkbu.edu.hk">24265713@life.hkbu.edu.hk</a>
-            </div>
-          </article>
+        <div class="team-carousel" data-reveal style="--d:.12s">
+          <div class="team-viewport">
+            <div class="team-track" id="teamTrack">
+            <article class="member-card member-leader">
+              <div class="member-photo">
+                <img src="assets/avatar.jpg" alt="GUAN Bowen 照片" loading="lazy" decoding="async" />
+              </div>
+              <div class="member-info">
+                <p class="member-role">Lab Leader · 负责人</p>
+                <h3 class="member-name">GUAN Bowen</h3>
+                <p class="member-org">香港浸会大学 计算机科学系 · Department of Computer Science, HKBU</p>
+                <p class="member-bio">
+                  研究兴趣：大语言模型、计算机视觉、AI for Science、医学人工智能。
+                  以第一作者身份发表 EI 会议论文多篇，目前带领团队探索上述方向的前沿问题。
+                </p>
+                <a class="member-mail" href="mailto:24265713@life.hkbu.edu.hk">24265713@life.hkbu.edu.hk</a>
+              </div>
+            </article>
 
-          <article class="member-card" data-reveal style="--d:.12s">
-            <div class="member-initial">JM</div>
-            <div class="member-info">
-              <p class="member-role">Research Member · 研究成员</p>
-              <h3 class="member-name">JIANG Meng</h3>
-              <p class="member-org">香港浸会大学 计算机科学系 · Department of Computer Science, HKBU</p>
-              <p class="member-bio">
-                研究兴趣：Agent Memory。
-                以第一作者发表 IEEE 会议论文一篇。
-              </p>
-            </div>
-          </article>
+            <article class="member-card">
+              <div class="member-initial">JM</div>
+              <div class="member-info">
+                <p class="member-role">Research Member · 研究成员</p>
+                <h3 class="member-name">JIANG Meng</h3>
+                <p class="member-org">香港浸会大学 计算机科学系 · Department of Computer Science, HKBU</p>
+                <p class="member-bio">
+                  研究兴趣：Agent Memory。
+                  以第一作者发表 IEEE 会议论文一篇。
+                </p>
+              </div>
+            </article>
 
-          <article class="member-card" data-reveal style="--d:.2s">
-            <div class="member-photo">
-              <img src="assets/member-zhang.jpg" alt="ZHANG Yixuan 照片" loading="lazy" decoding="async" />
+            <article class="member-card">
+              <div class="member-photo">
+                <img src="assets/member-zhang.jpg" alt="ZHANG Yixuan 照片" loading="lazy" decoding="async" />
+              </div>
+              <div class="member-info">
+                <p class="member-role">Research Member · 研究成员</p>
+                <h3 class="member-name">ZHANG Yixuan</h3>
+                <p class="member-org">香港浸会大学 计算机科学系 · Department of Computer Science, HKBU</p>
+                <p class="member-bio">
+                  研究兴趣：AI-driven Quantitative Trading（AI 驱动的量化交易）。
+                </p>
+              </div>
+            </article>
+
+            <article class="member-card">
+              <div class="member-photo">
+                <img src="assets/member-tong.jpg" alt="TONG Bolai 照片" loading="lazy" decoding="async" />
+              </div>
+              <div class="member-info">
+                <p class="member-role">Research Member · 研究成员</p>
+                <h3 class="member-name">TONG Bolai</h3>
+                <p class="member-org">香港浸会大学 计算机科学系 · Department of Computer Science, HKBU</p>
+                <p class="member-bio">
+                  研究兴趣：商业分析、人工智能、数据分析。
+                </p>
+              </div>
+            </article>
             </div>
-            <div class="member-info">
-              <p class="member-role">Research Member · 研究成员</p>
-              <h3 class="member-name">ZHANG Yixuan</h3>
-              <p class="member-org">香港浸会大学 计算机科学系 · Department of Computer Science, HKBU</p>
-              <p class="member-bio">
-                研究兴趣：AI-driven Quantitative Trading（AI 驱动的量化交易）。
-              </p>
-            </div>
-          </article>
+          </div>
+
+          <div class="team-controls">
+            <button class="team-arrow" id="teamPrev" type="button" aria-label="上一位成员" disabled>
+              <svg viewBox="0 0 12 12"><path d="M7.5 2L3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="team-dots" id="teamDots"></div>
+            <button class="team-arrow" id="teamNext" type="button" aria-label="下一位成员">
+              <svg viewBox="0 0 12 12"><path d="M4.5 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -484,6 +512,6 @@
     <span class="cursor-dot" id="cursorDot"></span>
   </div>
 
-  <script src="js/main.js?v=26"></script>
+  <script src="js/main.js?v=27"></script>
 </body>
 </html>

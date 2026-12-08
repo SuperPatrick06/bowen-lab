@@ -1,4 +1,4 @@
-﻿/* ═══════════════════════════════════════════════════════
+/* ═══════════════════════════════════════════════════════
    BOWEN LAB · Interactions
    开场动画 · 滚动渐显 · 滚动叙事 · 吸顶导航 · 跑马灯辅助
    ═══════════════════════════════════════════════════════ */
@@ -979,6 +979,90 @@
       if (med > 22) document.body.classList.add("perf-low");
     }
     requestAnimationFrame(probe);
+  })();
+
+  /* ── 16. 团队轮播（一屏 3 张，左右翻页） ─────────── */
+  (function () {
+    var carousel = document.querySelector(".team-carousel");
+    var track = document.getElementById("teamTrack");
+    var prevBtn = document.getElementById("teamPrev");
+    var nextBtn = document.getElementById("teamNext");
+    var dotsWrap = document.getElementById("teamDots");
+    if (!carousel || !track || !prevBtn || !nextBtn || !dotsWrap) return;
+
+    var cards = track.children;
+    var index = 0;
+    var stepSize = 0;
+    var maxIndex = 0;
+    var resizeTimer = null;
+
+    function buildDots() {
+      dotsWrap.innerHTML = "";
+      for (var i = 0; i <= maxIndex; i++) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-label", "第 " + (i + 1) + " 屏成员");
+        b.addEventListener("click", (function (k) {
+          return function () { go(k); };
+        })(i));
+        dotsWrap.appendChild(b);
+      }
+    }
+
+    function render(instant) {
+      if (instant) track.style.transition = "none";
+      track.style.transform = "translate3d(" + (-index * stepSize).toFixed(1) + "px,0,0)";
+      if (instant) { void track.offsetHeight; track.style.transition = ""; }
+      prevBtn.disabled = index <= 0;
+      nextBtn.disabled = index >= maxIndex;
+      Array.prototype.forEach.call(dotsWrap.children, function (d, i) {
+        d.classList.toggle("is-active", i === index);
+      });
+    }
+
+    function go(i) {
+      index = Math.max(0, Math.min(maxIndex, i));
+      render();
+    }
+
+    function measure() {
+      var cs = getComputedStyle(track);
+      var gap = parseFloat(cs.columnGap || cs.gap) || 0;
+      var cw = cards[0] ? cards[0].getBoundingClientRect().width : 0;
+      if (!cw) return;
+      stepSize = cw + gap;
+      var wrapW = carousel.getBoundingClientRect().width;
+      var perView = Math.max(1, Math.round((wrapW + gap) / stepSize));
+      var nextMax = Math.max(0, cards.length - perView);
+      if (nextMax !== maxIndex) {
+        maxIndex = nextMax;
+        buildDots();
+      }
+      if (index > maxIndex) index = maxIndex;
+      render(true);
+    }
+
+    prevBtn.addEventListener("click", function () { go(index - 1); });
+    nextBtn.addEventListener("click", function () { go(index + 1); });
+
+    var touchX = null;
+    track.addEventListener("touchstart", function (e) {
+      touchX = e.touches[0].clientX;
+    }, { passive: true });
+    track.addEventListener("touchend", function (e) {
+      if (touchX === null) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) > 46) go(index + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    window.addEventListener("resize", function () {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(measure, 160);
+    }, { passive: true });
+
+    measure();
+    if (!dotsWrap.children.length) { buildDots(); render(true); }
   })();
 
   measure();
