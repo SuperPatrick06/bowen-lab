@@ -992,7 +992,7 @@
 
     var cards = track.children;
     var index = 0;
-    var stepSize = 0;
+    var pageOffsets = [0];
     var maxIndex = 0;
     var resizeTimer = null;
 
@@ -1011,7 +1011,8 @@
 
     function render(instant) {
       if (instant) track.style.transition = "none";
-      track.style.transform = "translate3d(" + (-index * stepSize).toFixed(1) + "px,0,0)";
+      var off = pageOffsets[index] || 0;
+      track.style.transform = "translate3d(" + (-off).toFixed(1) + "px,0,0)";
       if (instant) { void track.offsetHeight; track.style.transition = ""; }
       prevBtn.disabled = index <= 0;
       nextBtn.disabled = index >= maxIndex;
@@ -1028,16 +1029,38 @@
     function measure() {
       var cs = getComputedStyle(track);
       var gap = parseFloat(cs.columnGap || cs.gap) || 0;
-      var cw = cards[0] ? cards[0].getBoundingClientRect().width : 0;
-      if (!cw) return;
-      stepSize = cw + gap;
-      var wrapW = carousel.getBoundingClientRect().width;
-      var perView = Math.max(1, Math.round((wrapW + gap) / stepSize));
-      var nextMax = Math.max(0, cards.length - perView);
-      if (nextMax !== maxIndex) {
-        maxIndex = nextMax;
-        buildDots();
+      // 以普通成员卡为基准（负责人卡占两格）
+      var memberCard = null;
+      for (var i = 0; i < cards.length; i++) {
+        if (!cards[i].classList.contains("member-leader")) { memberCard = cards[i]; break; }
       }
+      var memberW = memberCard
+        ? memberCard.getBoundingClientRect().width
+        : (cards[0] ? cards[0].getBoundingClientRect().width : 0);
+      if (!memberW) return;
+      var step = memberW + gap;
+      var wrapW = carousel.getBoundingClientRect().width;
+
+      // 每页可容纳的“槽位”数（负责人 2 槽，其余 1 槽）
+      var perView = Math.max(1, Math.round((wrapW + gap) / step));
+      var totalWidth = 0;
+      for (var n = 0; n < cards.length; n++) {
+        totalWidth = cards[n].offsetLeft + cards[n].getBoundingClientRect().width;
+      }
+      var maxTranslate = Math.max(0, totalWidth - wrapW);
+
+      var offsets = [0];
+      var guard = 0;
+      while (offsets[offsets.length - 1] < maxTranslate && guard < 40) {
+        guard++;
+        var next = offsets[offsets.length - 1] + perView * step;
+        if (next > maxTranslate) next = maxTranslate;
+        if (next <= offsets[offsets.length - 1]) break;
+        offsets.push(next);
+      }
+      pageOffsets = offsets;
+      maxIndex = pageOffsets.length - 1;
+      buildDots();
       if (index > maxIndex) index = maxIndex;
       render(true);
     }
