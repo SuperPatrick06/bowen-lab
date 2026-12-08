@@ -990,9 +990,15 @@ sup { font-size: .62em; }
 
 .team-grid {
   display: grid;
-  grid-template-columns: 1.55fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: clamp(22px, 3vw, 34px);
   align-items: stretch;
+}
+.member-leader {
+  grid-column: 1 / -1;
+}
+.member-leader .member-info {
+  max-width: 660px;
 }
 
 .member-card {
