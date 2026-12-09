@@ -2093,3 +2093,92 @@ body.no-webgl .hero-bg::after {
   .carousel-next { right: -12px; }
   .carousel-arrow { width: 40px; height: 40px; }
 }
+
+/* ── 新闻动态 News（紧凑型板块，高度随条目数伸缩） ──────── */
+.news {
+  padding: clamp(56px, 7vw, 96px) 0;
+  background: linear-gradient(180deg, var(--paper) 0%, var(--cream) 32%, var(--cream) 100%);
+}
+.news .section-head {
+  margin-bottom: clamp(28px, 4vw, 44px);
+}
+.news-list {
+  display: grid;
+  gap: clamp(18px, 2.4vw, 28px);
+}
+.news-card {
+  display: grid;
+  grid-template-columns: 1fr minmax(210px, 300px);
+  gap: clamp(22px, 3vw, 40px);
+  align-items: center;
+  padding: clamp(22px, 2.8vw, 32px);
+  background: var(--white);
+  border: 1px solid rgba(13, 34, 64, .08);
+  border-radius: 22px;
+  box-shadow: var(--shadow-s);
+  transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+}
+.news-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-m);
+}
+.news-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.news-date {
+  font-family: var(--serif);
+  font-size: 13px;
+  letter-spacing: .14em;
+  color: var(--gold);
+  font-weight: 500;
+}
+.news-tag {
+  font-size: 10.5px;
+  letter-spacing: .18em;
+  padding: 4px 12px;
+  color: var(--gold);
+  border: 1px solid var(--gold-line);
+  border-radius: 99px;
+}
+.news-title {
+  font-family: var(--serif);
+  font-size: clamp(19px, 2.1vw, 24px);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.news-desc {
+  font-size: 14.2px;
+  font-weight: 300;
+  color: var(--text-soft);
+}
+.news-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 20px;
+}
+.news-links .project-link { margin-top: 0; }
+.news-media {
+  display: block;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-s);
+}
+.news-media img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 28%;
+  transition: transform .6s var(--ease);
+}
+.news-card:hover .news-media img { transform: scale(1.05); }
+
+@media (max-width: 860px) {
+  .news-card { grid-template-columns: 1fr; }
+  .news-media img { aspect-ratio: 16 / 10; object-position: 50% 22%; }
+}

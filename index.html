@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=41" />
+  <link rel="stylesheet" href="css/style.css?v=42" />
 </head>
 <body>
 
@@ -39,6 +39,7 @@
         <ul class="nav-list">
           <li><a class="nav-link is-active" href="#hero">首页</a></li>
           <li><a class="nav-link" href="#about">关于</a></li>
+          <li><a class="nav-link" href="#news">新闻</a></li>
           <li class="has-dropdown">
             <a class="nav-link" href="#research">研究<svg class="caret" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
             <div class="dropdown">
@@ -181,11 +182,50 @@
       </div>
     </section>
 
+    <!-- ══════════ 新闻动态 ══════════ -->
+    <section class="news section" id="news">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker" data-reveal><span>02</span> News</p>
+          <h2 class="section-title" data-reveal style="--d:.1s">新闻动态<em> · Lab News</em></h2>
+        </div>
+
+        <div class="news-list">
+          <article class="news-card" data-reveal>
+            <div class="news-body">
+              <div class="news-meta">
+                <time class="news-date" datetime="2026-12-10">2026.12.10</time>
+                <span class="news-tag">新品发布</span>
+              </div>
+              <h3 class="news-title">圣诞将至，BOWEN LAB 发布 Handmade-Christmas</h3>
+              <p class="news-desc">
+                圣诞钟声将近，我们把一棵圣诞树装进了一个 HTML 文件。悬浮雪岛上的 3D 圣诞树，彩球、灯串、极光与星尘随心装扮；
+                写下贺卡与署名，再把整棵树打包成一个可以「拆开」的礼物文件——单文件、零依赖、MIT 开源，愿它替你把心意送到。
+              </p>
+              <div class="news-links">
+                <a class="project-link" href="https://superpatrick06.github.io/bowen-lab/handmade-christmas/" target="_blank" rel="noopener">
+                  在线体验 · 拆开这份圣诞礼物
+                  <svg viewBox="0 0 12 12"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+                <a class="project-link" href="https://github.com/SuperPatrick06/Handmade-Christmas" target="_blank" rel="noopener">
+                  github.com/SuperPatrick06/Handmade-Christmas
+                  <svg viewBox="0 0 12 12"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+              </div>
+            </div>
+            <a class="news-media" href="https://superpatrick06.github.io/bowen-lab/handmade-christmas/" target="_blank" rel="noopener">
+              <img src="assets/news-xmas.jpg" alt="Handmade-Christmas 发布海报：手作 3D 圣诞树工坊" loading="lazy" decoding="async" />
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- ══════════ 研究成果 ══════════ -->
     <section class="research section" id="research">
       <div class="container">
         <div class="section-head">
-          <p class="section-kicker" data-reveal><span>02</span> Publications</p>
+          <p class="section-kicker" data-reveal><span>03</span> Publications</p>
           <h2 class="section-title" data-reveal style="--d:.1s">研究成果<em> · Peer-Reviewed</em></h2>
           <p class="section-desc" data-reveal style="--d:.18s">
             两篇 EI / ACM 会议论文，围绕「可信内容」与「可靠感知」两条主线展开。
@@ -248,7 +288,7 @@
     <section class="projects section" id="projects">
       <div class="container">
         <div class="section-head">
-          <p class="section-kicker" data-reveal><span>03</span> Open Source</p>
+          <p class="section-kicker" data-reveal><span>04</span> Open Source</p>
           <h2 class="section-title" data-reveal style="--d:.1s">开源项目<em> · Built to be Used</em></h2>
           <p class="section-desc" data-reveal style="--d:.18s">
             研究之外，我们更相信「好用」——三个 MIT 开源项目，解决真实团队的真实问题，也为冬天留一点浪漫。
@@ -352,7 +392,7 @@
     <section class="team section" id="team">
       <div class="container">
         <div class="section-head">
-          <p class="section-kicker" data-reveal><span>04</span> The Team</p>
+          <p class="section-kicker" data-reveal><span>05</span> The Team</p>
           <h2 class="section-title" data-reveal style="--d:.1s">团队成员<em> · Small but Sharp</em></h2>
         </div>
 
@@ -538,7 +578,7 @@
       <div class="container">
         <div class="contact-panel" data-reveal>
           <div class="contact-orbit" aria-hidden="true"><i></i><i></i><b></b></div>
-          <p class="section-kicker light"><span>05</span> Get in Touch</p>
+          <p class="section-kicker light"><span>06</span> Get in Touch</p>
           <h2 class="contact-title">
             对我们的研究感兴趣？<br />
             <em>Let's talk.</em>
@@ -573,6 +613,7 @@
       <div class="footer-col">
         <h4>导航</h4>
         <a href="#about">关于实验室</a>
+        <a href="#news">新闻动态</a>
         <a href="#research">研究成果</a>
         <a href="#projects">开源项目</a>
         <a href="#team">团队成员</a>
@@ -657,6 +698,6 @@
     <span class="cursor-dot" id="cursorDot"></span>
   </div>
 
-  <script src="js/main.js?v=41"></script>
+  <script src="js/main.js?v=42"></script>
 </body>
 </html>
