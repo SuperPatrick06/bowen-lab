@@ -377,13 +377,13 @@
             desc: "悬浮雪岛上的低多边形圣诞树：模版、树体、挂饰、灯光、周边、氛围、赠礼七个工坊面板，转一转、挂一挂，慢慢装扮出自己的圣诞树。"
           },
           {
-            img: "assets/proj-xmas-2.jpg",
-            title: "随身手作",
-            desc: "手机、平板、桌面全端自适应；写好贺词导出 .html 礼物文件，朋友双击即可「拆开礼物」，还可以把圣诞明信片保存下来。"
+            img: "assets/proj-xmas-gift.jpg",
+            title: "礼物玩法",
+            desc: "写好贺词导出 .html 礼物文件，朋友双击即可「拆开礼物」，还可以把圣诞明信片保存下来。"
           }
         ],
         features: ["灵感模版", "树体调节", "挂饰点缀", "灯光主题", "周边摆件", "氛围天空", "礼物导出"],
-        tech: ["单文件 HTML", "零依赖", "全端适配", "MIT License"],
+        tech: ["单文件 HTML", "零依赖", "离线可用", "MIT License"],
         link: "https://github.com/SuperPatrick06/Handmade-Christmas"
       }
     };
