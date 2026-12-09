@@ -1199,10 +1199,7 @@
   var index = 0;
 
   function perView() {
-    var w = window.innerWidth;
-    if (w <= 720) return 1;
-    if (w <= 1100) return 2;
-    return 3;
+    return window.innerWidth <= 720 ? 1 : 2;
   }
   function maxIndex() {
     return Math.max(0, cards.length - perView());
