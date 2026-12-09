@@ -1184,3 +1184,79 @@
 
   measure();
 })();
+
+/* ── 项目横向轮播：同屏最多 3 张，左右切换 ─────────────── */
+(function () {
+  var carousel = document.getElementById("projectCarousel");
+  if (!carousel) return;
+  var track = carousel.querySelector(".carousel-track");
+  var cards = track ? track.children : [];
+  var prevBtn = carousel.querySelector(".carousel-prev");
+  var nextBtn = carousel.querySelector(".carousel-next");
+  var dotsWrap = document.getElementById("carouselDots");
+  if (!track || !cards.length) return;
+
+  var index = 0;
+
+  function perView() {
+    var w = window.innerWidth;
+    if (w <= 720) return 1;
+    if (w <= 1100) return 2;
+    return 3;
+  }
+  function maxIndex() {
+    return Math.max(0, cards.length - perView());
+  }
+  function gap() {
+    var g = parseFloat(getComputedStyle(track).columnGap);
+    return isNaN(g) ? 32 : g;
+  }
+  function render() {
+    if (index > maxIndex()) index = maxIndex();
+    var step = cards[0].getBoundingClientRect().width + gap();
+    track.style.transform = "translateX(" + (-step * index) + "px)";
+    if (prevBtn) prevBtn.disabled = index <= 0;
+    if (nextBtn) nextBtn.disabled = index >= maxIndex();
+    if (dotsWrap) {
+      dotsWrap.innerHTML = "";
+      var pages = maxIndex() + 1;
+      dotsWrap.style.display = pages > 1 ? "" : "none";
+      for (var i = 0; i < pages; i++) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-label", "切换到第 " + (i + 1) + " 页项目");
+        if (i === index) b.className = "is-active";
+        (function (n) {
+          b.addEventListener("click", function () { index = n; render(); });
+        })(i);
+        dotsWrap.appendChild(b);
+      }
+    }
+  }
+
+  if (prevBtn) prevBtn.addEventListener("click", function () {
+    if (index > 0) { index--; render(); }
+  });
+  if (nextBtn) nextBtn.addEventListener("click", function () {
+    if (index < maxIndex()) { index++; render(); }
+  });
+  window.addEventListener("resize", function () { render(); });
+
+  /* 触摸 / 鼠标滑动切换 */
+  var startX = null, startY = null, swiping = false;
+  track.addEventListener("pointerdown", function (e) {
+    startX = e.clientX; startY = e.clientY; swiping = true;
+  });
+  track.addEventListener("pointermove", function (e) {
+    if (!swiping || startX === null) return;
+    if (Math.abs(e.clientX - startX) > 40 && Math.abs(e.clientY - startY) < 60) {
+      swiping = false;
+      if (e.clientX < startX && index < maxIndex()) { index++; render(); }
+      else if (e.clientX > startX && index > 0) { index--; render(); }
+    }
+  });
+  track.addEventListener("pointerup", function () { swiping = false; startX = null; });
+  track.addEventListener("pointercancel", function () { swiping = false; startX = null; });
+
+  render();
+})();

@@ -255,7 +255,12 @@
           </p>
         </div>
 
-        <div class="project-grid">
+        <div class="project-carousel" id="projectCarousel">
+          <button class="carousel-arrow carousel-prev" type="button" aria-label="上一个项目">
+            <svg viewBox="0 0 12 12"><path d="M8 1L3 6l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="carousel-viewport">
+            <div class="carousel-track">
           <article class="project-card" data-reveal>
             <a class="project-media" href="https://github.com/SuperPatrick06/RollCall" target="_blank" rel="noopener" data-project="rollcall">
               <img src="assets/proj-rollcall-1.jpg" alt="RollCall 通用考勤与出勤时长管理系统" loading="lazy" decoding="async" />
@@ -277,6 +282,7 @@
                 github.com/SuperPatrick06/RollCall
                 <svg viewBox="0 0 12 12"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
+              <div class="project-credit">powered by jm</div>
             </div>
           </article>
 
@@ -301,6 +307,7 @@
                 github.com/SuperPatrick06/Campus-agent-bridge
                 <svg viewBox="0 0 12 12"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
+              <div class="project-credit">powered by jm</div>
             </div>
           </article>
 
@@ -328,8 +335,15 @@
                 github.com/SuperPatrick06/Handmade-Christmas
                 <svg viewBox="0 0 12 12"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
+              <div class="project-credit">powered by jm</div>
             </div>
           </article>
+            </div>
+          </div>
+          <button class="carousel-arrow carousel-next" type="button" aria-label="下一个项目">
+            <svg viewBox="0 0 12 12"><path d="M4 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="carousel-dots" id="carouselDots"></div>
         </div>
       </div>
     </section>

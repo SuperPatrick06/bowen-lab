@@ -1999,3 +1999,102 @@ body.no-webgl .hero-bg::after {
   .scroll-mark { display: none; }
   .hero-visual { opacity: 1; transform: none; }
 }
+
+/* ── 项目横向轮播（同屏最多 3 张 · 左右切换） ───────────── */
+.project-carousel {
+  position: relative;
+}
+.carousel-viewport {
+  overflow: hidden;
+}
+.carousel-track {
+  display: flex;
+  gap: clamp(20px, 2.4vw, 32px);
+  transition: transform .6s var(--ease);
+}
+.carousel-track .project-card {
+  flex: 0 0 calc((100% - 2 * clamp(20px, 2.4vw, 32px)) / 3);
+  display: flex;
+  flex-direction: column;
+}
+.carousel-track .project-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(13, 34, 64, .12);
+  background: var(--white);
+  color: var(--navy);
+  box-shadow: var(--shadow-s);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), opacity .35s;
+}
+.carousel-arrow svg { width: 13px; height: 13px; }
+.carousel-arrow:hover {
+  transform: translateY(-50%) scale(1.08);
+  box-shadow: var(--shadow-m);
+}
+.carousel-arrow:active { transform: translateY(-50%) scale(.94); }
+.carousel-arrow:disabled {
+  opacity: .32;
+  cursor: default;
+  box-shadow: none;
+  pointer-events: none;
+}
+.carousel-prev { left: -24px; }
+.carousel-next { right: -24px; }
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 30px;
+}
+.carousel-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 99px;
+  background: rgba(13, 34, 64, .18);
+  cursor: pointer;
+  transition: width .35s var(--ease), background .35s;
+}
+.carousel-dots button.is-active {
+  width: 26px;
+  background: var(--gold);
+}
+
+/* 卡片左下角署名 */
+.project-credit {
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 11px;
+  letter-spacing: .18em;
+  color: rgba(13, 34, 64, .38);
+  text-transform: lowercase;
+}
+
+@media (max-width: 1100px) {
+  .carousel-track .project-card {
+    flex-basis: calc((100% - clamp(20px, 2.4vw, 32px)) / 2);
+  }
+}
+@media (max-width: 720px) {
+  .carousel-track .project-card {
+    flex-basis: 100%;
+  }
+  .carousel-prev { left: -12px; }
+  .carousel-next { right: -12px; }
+  .carousel-arrow { width: 40px; height: 40px; }
+}
