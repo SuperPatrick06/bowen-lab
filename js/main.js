@@ -364,6 +364,27 @@
         features: ["协议清洗", "看图不坏", "工具双向翻译", "沙箱解锁", "会话隔离", "自诊断"],
         tech: ["Node.js ≥ 18", "OpenAI Codex", "零依赖", "21 项测试", "MIT License"],
         link: "https://github.com/SuperPatrick06/Campus-agent-bridge"
+      },
+      xmas: {
+        title: "Handmade-Christmas",
+        badge: "MIT",
+        venue: "3D DIY Christmas Tree Workshop",
+        sub: "手作 3D 圣诞树工坊——把圣诞树做成一份礼物",
+        pages: [
+          {
+            img: "assets/proj-xmas-1.jpg",
+            title: "项目概览",
+            desc: "悬浮雪岛上的低多边形圣诞树：模版、树体、挂饰、灯光、周边、氛围、赠礼七个工坊面板，转一转、挂一挂，慢慢装扮出自己的圣诞树。"
+          },
+          {
+            img: "assets/proj-xmas-2.jpg",
+            title: "随身手作",
+            desc: "手机、平板、桌面全端自适应；写好贺词导出 .html 礼物文件，朋友双击即可「拆开礼物」，还可以把圣诞明信片保存下来。"
+          }
+        ],
+        features: ["灵感模版", "树体调节", "挂饰点缀", "灯光主题", "周边摆件", "氛围天空", "礼物导出"],
+        tech: ["单文件 HTML", "零依赖", "全端适配", "MIT License"],
+        link: "https://github.com/SuperPatrick06/Handmade-Christmas"
       }
     };
 
