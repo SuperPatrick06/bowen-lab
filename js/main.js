@@ -372,27 +372,37 @@
         sub: "手作 3D 圣诞树工坊——把圣诞树做成一份礼物",
         pages: [
           {
-            img: "assets/proj-xmas-1.jpg",
-            title: "项目概览",
-            desc: "悬浮雪岛上的低多边形圣诞树：模版、树体、挂饰、灯光、周边、氛围、赠礼七个工坊面板，转一转、挂一挂，慢慢装扮出自己的圣诞树。"
+            img: "assets/promo-01.jpg",
+            title: "发布海报",
+            desc: "手作 3D 圣诞树工坊——把圣诞树做成一份礼物。MIT 开源、单文件、零依赖，双击即玩。"
           },
           {
-            img: "assets/proj-xmas-3.jpg",
+            img: "assets/promo-02.jpg",
+            title: "功能一览",
+            desc: "一棵树 · 七个工坊面板：模版、树体、挂饰、灯光、周边、氛围、赠礼，慢慢装扮出自己的圣诞树。"
+          },
+          {
+            img: "assets/promo-03.jpg",
             title: "灵感模版",
-            desc: "四套官方风格一键载入——浮空雪岛、极光冰雪秘境、暖冬音乐盒客厅、樱粉童话夜，也可以从空白画布从零 DIY。"
+            desc: "四套风格一键载入再自由创作：浮空雪岛、极光冰雪秘境、暖冬音乐盒客厅、樱粉童话夜。"
           },
           {
-            img: "assets/proj-xmas-4.jpg",
+            img: "assets/promo-04.jpg",
             title: "树体与挂饰",
-            desc: "树形比例、松枝层数、积雪量随意调；点一下树身就挂上彩球、铃铛与雪花，支持撤销与一键装扮。"
+            desc: "树形比例、松枝层数、积雪量随意调；点一下树身就挂上彩球、铃铛与雪花。"
           },
           {
-            img: "assets/proj-xmas-5.jpg",
+            img: "assets/promo-05.jpg",
             title: "灯光与氛围",
-            desc: "暖金 / 冰蓝 / 玫瑰灯串主题，极光、流星、飘雪、明月与远景松林，冬夜氛围全部程序化生成。"
+            desc: "暖金 / 冰蓝 / 玫瑰灯串主题，极光、流星、飘雪、明月与远景松林。"
           },
           {
-            img: "assets/proj-xmas-gift.jpg",
+            img: "assets/promo-06.jpg",
+            title: "周边小世界",
+            desc: "雪人、礼盒、糖果棒、姜饼屋与环岛小火车，摆满浮空雪岛。"
+          },
+          {
+            img: "assets/promo-07.jpg",
             title: "礼物玩法",
             desc: "写好贺词与署名，导出 .html 礼物文件，朋友双击即可「拆开礼物」，还能保存圣诞明信片。"
           }
