@@ -2171,14 +2171,13 @@ body.no-webgl .hero-bg::after {
 }
 .news-media img {
   width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: 50% 28%;
+  height: auto;
+  object-fit: contain;
   transition: transform .6s var(--ease);
 }
-.news-card:hover .news-media img { transform: scale(1.05); }
+.news-card:hover .news-media img { transform: scale(1.03); }
 
 @media (max-width: 860px) {
   .news-card { grid-template-columns: 1fr; }
-  .news-media img { aspect-ratio: 16 / 10; object-position: 50% 22%; }
+  .news-media { max-width: 360px; margin-inline: auto; }
 }
